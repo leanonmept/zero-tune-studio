@@ -207,6 +207,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .track-box-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px}
 .track-box-h b{font-size:13px;font-weight:800;letter-spacing:-.35px}
 .track-hint{font-size:10.5px;color:var(--ink4);font-weight:600;white-space:nowrap}
+.track-hint.wrap{white-space:normal;text-align:right;line-height:1.4}
+.track-empty{margin:0;font-size:11.5px;color:var(--ink3);background:#FAFBFD;border:1px dashed var(--line);border-radius:12px;padding:12px;line-height:1.55}
+.track-note{margin-top:8px;font-size:10.5px;color:var(--ink4);text-align:center;line-height:1.5;letter-spacing:-.1px}
+.track-note[hidden]{display:none}
 .track-row{display:flex;align-items:center;gap:8px;padding:12px;border:1px solid var(--line);border-radius:14px;background:#fff}
 .track-row+.track-row{margin-top:8px}
 .track-row.on{border-color:var(--ok-line);background:var(--ok-soft)}
@@ -235,7 +239,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 
 /* ---------- 접이식 상세 ---------- */
 .acc-list{padding:10px 18px calc(46px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
-.acc{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.acc{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;scroll-margin-top:62px}
 .acc-head{width:100%;display:flex;align-items:center;gap:8px;padding:15px 14px;border:0;background:transparent;text-align:left}
 .acc-no{flex:0 0 auto;font-size:11.5px;font-weight:800;color:var(--ink4);min-width:14px}
 .acc-title{flex:0 0 auto;font-size:13px;font-weight:800;color:var(--ink);letter-spacing:-.3px}
@@ -318,6 +322,10 @@ input[type=range]{flex:1 1 auto;accent-color:var(--ink);height:4px}
   background-repeat:no-repeat;background-position:calc(100% - 8px) center;background-size:9px 6px;
 }
 .scene-in{margin-bottom:6px;font-size:14px;padding:9px 11px}
+.scene-ko{margin-bottom:6px;font-size:13px;padding:9px 11px;background:#fff}
+.ko-line{font-size:11px;color:var(--ink2);font-weight:700;line-height:1.5;margin:-2px 0 5px;letter-spacing:-.1px}
+.fill-scenes-btn{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent);margin-bottom:8px}
+.fill-hint{margin-top:0;margin-bottom:12px;font-size:10.5px;text-align:center}
 .scene-prompt{margin-top:2px;font-size:10.5px;min-height:0;padding:9px 10px;line-height:1.6}
 .scene-foot{display:flex;align-items:center;gap:6px;margin-top:7px}
 .scene-link{font-size:10.5px;font-weight:800;color:var(--ok);text-decoration:none;background:var(--ok-soft);border:1px solid var(--ok-line);border-radius:999px;padding:4px 9px}
@@ -454,9 +462,10 @@ input[type=range]{flex:1 1 auto;accent-color:var(--ink);height:4px}
 
     <!-- 🎧 수노 트랙 + Flow -->
     <section class="track-box" id="track-box" hidden aria-label="수노 트랙 선택">
-      <div class="track-box-h"><b>🎧 수노 트랙</b><span class="track-hint">들어보고 하나 고르세요</span></div>
+      <div class="track-box-h"><b id="track-box-title">🎧 수노 트랙</b><span class="track-hint" id="track-box-hint">들어보고 하나 고르세요</span></div>
       <div id="track-list"></div>
       <div class="flow-cta" id="flow-cta"></div>
+      <p class="track-note" id="track-note" hidden></p>
     </section>
 
     <!-- 접이식 상세 -->
@@ -565,9 +574,19 @@ input[type=range]{flex:1 1 auto;accent-color:var(--ink);height:4px}
             <p class="hint">Google Flow에 장면별로 하나씩 붙여넣고 8초 클립을 이어 붙이면 한 곡이 완성돼요.</p>
             <div id="video-prompts"></div>
             <div style="height:10px"></div>
+            <button class="copy-btn fill-scenes-btn" data-fill-scenes="1" id="btn-fill-scenes">✨ 장면별 구도 자동 채우기</button>
+            <p class="hint fill-hint">비워 둔 칸은 요청할 때 곡 내용에 맞춰 AI가 장면마다 다르게 채워요 · 직접 채우려면 위 버튼</p>
             <button class="copy-btn" data-copy="video" id="copy-video-btn">📋 영상 프롬프트 복사</button>
             <div style="height:8px"></div>
             <button class="copy-btn ghost" data-copy="scenes" id="copy-scenes-btn">📋 전체 장면 복사</button>
+          </div>
+          <div class="card" id="flow-req-card">
+            <div class="row-between" style="margin-bottom:4px">
+              <h2 class="card-h" style="margin:0">영상 요청</h2>
+              <span class="muted" id="flow-req-state" style="font-size:10.5px"></span>
+            </div>
+            <p class="hint" id="flow-req-hint">장면 수·비율·화풍을 정했으면 그대로 요청하세요.</p>
+            <div id="flow-panel-cta"></div>
           </div>
         </div>
       </section>
@@ -681,7 +700,7 @@ input[type=range]{flex:1 1 auto;accent-color:var(--ink);height:4px}
     <h3 id="guide-h">곡 만드는 순서</h3>
     <div class="sheet-row"><div><b>① 요청/기획</b><span>‘AI 요청 메모’에 원하는 곡을 한두 줄로 적고 ‘🤖 곡 만들어줘’</span></div></div>
     <div class="sheet-row"><div><b>② 수노 생성</b><span>AI가 가사·스타일을 채워 수노에서 곡을 만들어요</span></div></div>
-    <div class="sheet-row"><div><b>③ 영상 제작</b><span>1번·2번 트랙을 듣고 하나를 고르면 ‘🎬 Flow 영상 요청’</span></div></div>
+    <div class="sheet-row"><div><b>③ 영상 제작</b><span>장면 수·비율·화풍을 정하고 ‘🎬 Flow 영상 요청’ · 트랙은 고르면 더 좋아요</span></div></div>
     <div class="sheet-row"><div><b>④ 업로드 완료</b><span>안전 체크 4가지를 확인하고 유튜브에 올려요</span></div></div>
     <p class="data-line">가사·스타일·장면은 아래 접이식 칸에서 직접 고칠 수 있어요.</p>
     <div class="sheet-actions">
@@ -967,11 +986,11 @@ function sampleSongs() {
         motion: 'brushing teeth happily with big bubbles',
         loop: true,
         scenes: [
-          { label: '도입', motion: 'waving hello and bouncing lightly', shot: 'wide shot, full body' },
-          { label: '1절', motion: 'brushing upper and lower teeth with a big toothbrush', shot: 'medium close-up' },
-          { label: '후렴', motion: 'dancing and spinning with soap bubbles floating around', shot: 'wide shot' },
-          { label: '브리지', motion: 'rinsing with a cup of water and giggling', shot: 'close-up' },
-          { label: '엔딩', motion: 'smiling brightly with sparkling clean teeth', shot: 'medium shot' }
+          { label: '도입', motion: 'waving hello and bouncing lightly', shot: 'wide shot, full body', koDesc: '이모티콘 이가 등장해 손을 흔드는 장면' },
+          { label: '1절', motion: 'brushing upper and lower teeth with a big toothbrush', shot: 'medium close-up', koDesc: '큰 칫솔로 윗니와 아랫니를 닦는 장면' },
+          { label: '후렴', motion: 'dancing and spinning with soap bubbles floating around', shot: 'wide shot', koDesc: '비눗방울과 함께 신나게 춤추는 후렴 장면' },
+          { label: '브리지', motion: 'rinsing with a cup of water and giggling', shot: 'close-up', koDesc: '물을 머긁으며 까르륵 웃는 장면' },
+          { label: '엔딩', motion: 'smiling brightly with sparkling clean teeth', shot: 'medium shot', koDesc: '반짝반짝 깨끗한 이를 보여 주는 엔딩 장면' }
         ]
       },
       youtube: { title: '', desc: '', tags: '' },
@@ -1066,6 +1085,7 @@ function normalizeSong(raw) {
         label: String(sc.label == null ? '' : sc.label).slice(0, 12),
         motion: String(sc.motion == null ? '' : sc.motion),
         shot: String(sc.shot == null ? '' : sc.shot),
+        koDesc: String(sc.koDesc == null ? '' : sc.koDesc).slice(0, 80),
         character: String(sc.character == null ? '' : sc.character),
         scene: String(sc.scene == null ? '' : sc.scene),
         prompt: String(sc.prompt == null ? '' : sc.prompt)
@@ -1073,7 +1093,8 @@ function normalizeSong(raw) {
       prompt: String(vd.prompt == null ? '' : vd.prompt),
       prompts: Array.isArray(vd.prompts) ? vd.prompts.map(String).filter(Boolean).slice(0, 5) : [],
       stash: Array.isArray(vd.stash) ? vd.stash.slice(0, 5).map(sc => ({
-        motion: String((sc && sc.motion) || ''), shot: String((sc && sc.shot) || ''), label: String((sc && sc.label) || '')
+        motion: String((sc && sc.motion) || ''), shot: String((sc && sc.shot) || ''), label: String((sc && sc.label) || ''),
+        koDesc: String((sc && sc.koDesc) || '')
       })) : []
     },
     youtube: {
@@ -1096,13 +1117,44 @@ function normalizeSong(raw) {
     createdAt: Number(raw.createdAt) || Date.now(),
     updatedAt: Number(raw.updatedAt) || Date.now()
   };
+  /* 기존 KV의 샘플 곡(무지개 숫자 기차·달님 자장가)은 장면이 비어 있어 프롬프트가 한 장으로만 나왔다.
+     장면 5컷을 곡에 맞는 서로 다른 동작·구도·한국어 설명으로 한 번만 채워 준다. */
+  seedSampleScenes(out);
   /* 저장·동기화·대기열이 같은 문장을 보도록 장면 프롬프트를 여기서도 다시 채운다 */
   out.video.prompt = videoPrompt(out);
   out.video.prompts = scenePrompts(out);
   if (Array.isArray(out.video.scenes)) {
-    out.video.scenes.forEach((sc, i) => { sc.prompt = out.video.prompts[i] || ''; });
+    out.video.scenes.forEach((sc, i) => {
+      if (!sc.koDesc) sc.koDesc = sceneKoDesc(out, sc, i);
+      sc.prompt = out.video.prompts[i] || '';
+    });
   }
   return out;
+}
+/* 샘플 곡 장면 기본값 — 이미 사용자가 고친 장면은 건드리지 않는다 */
+const SCENE_SEED = {
+  's-train': [
+    { label: '도입', motion: 'appearing and waving hello', shot: 'wide shot', koDesc: '무지개 기차가 트랙에 나타나 손을 흔드는 장면' },
+    { label: '1절', motion: 'rolling and counting the colorful cars', shot: 'medium shot', koDesc: '기차가 숫자 칸을 하나씩 지나며 세는 장면' },
+    { label: '후렴', motion: 'rolling faster and bouncing to the beat', shot: 'dynamic tracking shot', koDesc: '무지개 트랙을 신나게 달리며 숫자를 세는 후렴 장면' },
+    { label: '브리지', motion: 'a cheerful close-up of the toy train smiling', shot: 'close-up', koDesc: '기차 얼굴을 가까이 비추는 장면' },
+    { label: '엔딩', motion: 'slowing down and waving goodbye', shot: 'wide shot', koDesc: '기차가 천천히 멈추며 인사하는 장면' }
+  ],
+  's-moon': [
+    { label: '도입', motion: 'appearing slowly and glowing softly', shot: 'wide shot', koDesc: '별이 뜬 밤하늘에 달님이 조용히 떠오르는 장면' },
+    { label: '1절', motion: 'gently rocking in the night sky', shot: 'medium shot', koDesc: '달님이 천천히 흔들리며 노래를 들려주는 장면' },
+    { label: '후렴', motion: 'glowing warmly with soft stars around', shot: 'wide shot', koDesc: '별빛 속에서 달님이 포근하게 빛나는 후렴 장면' },
+    { label: '브리지', motion: 'a gentle close-up of the smiling moon', shot: 'close-up', koDesc: '달님 표정을 가까이 비추는 장면' },
+    { label: '엔딩', motion: 'slowly fading into the night sky', shot: 'wide shot', koDesc: '달님이 천천히 밤하늘로 사라지는 장면' }
+  ]
+};
+function seedSampleScenes(song) {
+  if (!song || !SCENE_SEED[song.id]) return;
+  if (Array.isArray(song.video.scenes) && song.video.scenes.length) return;
+  song.video.scenes = SCENE_SEED[song.id].map(sc => ({
+    label: sc.label, motion: sc.motion, shot: sc.shot, koDesc: sc.koDesc, character: '', scene: '', prompt: ''
+  }));
+  song.video.prompts = [];
 }
 function makeSong(title, theme) {
   const now = Date.now();
@@ -1111,7 +1163,7 @@ function makeSong(title, theme) {
     id: uid(), title: String(title || '새 곡').trim().slice(0, 60) || '새 곡', theme, stage: 0, requestNote: '', lyrics: '',
     style: { preset: 'toddler', instruments: p.instruments.slice(), vocals: p.vocals.slice(), moods: p.moods.slice(), bpm: p.bpm },
     video: { ratio: '16:9', art: 'clay', character: '', scene: '', motion: '', loop: true,
-      scenes: SCENE_SETS[5].map(label => ({ label: label, motion: '', shot: '' })), prompt: '', prompts: [] },
+      scenes: SCENE_SETS[5].map((label, i) => ({ label: label, motion: '', shot: '', koDesc: SCENE_BEATS.bright[SCENE_LABELS[i]] ? SCENE_BEATS.bright[SCENE_LABELS[i]].ko : '' })), prompt: '', prompts: [] },
     youtube: { title: '', desc: '', tags: '' },
     checks: { paid: false, unlisted: false, kids: false, publish: false },
     status: '', sunoUrls: [], selectedSunoIndex: -1, queuedAt: 0, generatedAt: '', error: '',
@@ -1287,8 +1339,11 @@ function mergeMeta(serverMeta, localMeta) {
 }
 function songSig(arr) {
   return (arr || []).map(function (s) {
-    return s.id + ':' + (Number(s.updatedAt) || 0) + ':' + (s.status || '') + ':' + (s.flowStatus || '') + ':' + (Number(s.selectedSunoIndex) || 0);
-  }).sort().join('|');
+    const scenes = ((s && s.video && s.video.scenes) || []).map(function (sc) {
+      return [sc.label || '', sc.motion || '', sc.shot || '', sc.koDesc || ''].join('~');
+    }).join('|');
+    return s.id + ':' + (Number(s.updatedAt) || 0) + ':' + (s.status || '') + ':' + (s.flowStatus || '') + ':' + (Number(s.selectedSunoIndex) || 0) + ':' + scenes;
+  }).sort().join('||');
 }
 function metaSig(m) {
   const d = (m && m.deleted) || {};
@@ -1308,6 +1363,7 @@ function refreshViews() {
     renderTrackBox();
     renderStagePicker();
     updateSummaries();
+    renderFlowPanel();
   }
 }
 async function syncNow(reason) {
@@ -1741,6 +1797,7 @@ function fillDetail() {
   $('#y-tags').value = s.youtube.tags || '';
   renderChecks();
   closeSections();
+  openStageSection(s.stage, false);
 }
 
 function renderStagePicker() {
@@ -1802,40 +1859,77 @@ function askNow() {
   requestAuto(s.id);
 }
 /* 수노 트랙 목록: 트랙마다 독립된 줄에 [🎧 N번 듣기] [이 곡으로 선택] */
+/* Flow 요청 버튼 — 트랙을 고르지 않아도 언제든 누를 수 있게 항상 연다 */
 function flowCtaHTML(s) {
-  const sel = selectedIndex(s);
   const fs = s.flowStatus || '';
   const furl = (s.flowUrls && s.flowUrls[0]) || '';
   if (furl) {
     return '<a class="flow-link" href="' + esc(furl) + '" target="_blank" rel="noopener">🎬 만든 영상 보기</a>' +
-      (fs === 'error' ? '<button type="button" class="flow-btn" data-flow="' + esc(s.id) + '">🎬 다시 요청</button>' : '');
+      (fs === 'error' ? '<button type="button" class="flow-btn" data-flow="' + esc(s.id) + '" style="margin-top:8px">🎬 다시 요청</button>' : '');
   }
   if (fs === 'queued') return '<button type="button" class="flow-btn ghost" data-flow-cancel="' + esc(s.id) + '">🎬 영상 만드는 중 · 취소</button>';
-  if (sel < 0) return '<button type="button" class="flow-btn" disabled aria-disabled="true" style="opacity:.45">🎬 트랙을 고르면 영상 요청</button>';
   return '<button type="button" class="flow-btn primary" data-flow="' + esc(s.id) + '">🎬 Flow 영상 요청</button>';
+}
+/* ③ Flow 안의 요청 카드 — 설정 바로 아래에서 상태와 버튼을 같이 보여 준다 */
+function renderFlowPanel() {
+  const s = cur(), box = $('#flow-panel-cta');
+  if (!box) return;
+  if (!s) { box.innerHTML = ''; return; }
+  box.innerHTML = flowCtaHTML(s);
+  const st = $('#flow-req-state'), hint = $('#flow-req-hint');
+  const fs = s.flowStatus || '';
+  if (st) {
+    st.textContent = (s.flowUrls || []).length ? '영상 도착' : fs === 'queued' ? '대기열에 올랐어요' : fs === 'error' ? '실패 · 다시 요청' : '';
+  }
+  if (hint) {
+    const sel = selectedIndex(s);
+    hint.textContent = sel >= 0
+      ? '선택한 트랙 분위기에 맞춰 장면 구성이 자동 반영됩니다 · 장면 수·비율·화풍을 확인하세요'
+      : '수노 트랙을 고르지 않아도 지금 바로 요청할 수 있어요';
+  }
 }
 function renderTrackBox() {
   const s = cur(), box = $('#track-box'), list = $('#track-list'), cta = $('#flow-cta');
   if (!box || !list) return;
   const urls = s && Array.isArray(s.sunoUrls) ? s.sunoUrls : [];
-  if (!s || !urls.length) {
+  const stage2 = !!(s && s.stage === 2);
+  const title = $('#track-box-title'), hint = $('#track-box-hint'), note = $('#track-note');
+  if (!s || (!urls.length && !stage2)) {
     box.hidden = true;
     list.innerHTML = '';
     if (cta) cta.innerHTML = '';
+    if (title) title.textContent = '🎧 수노 트랙';
+    if (hint) { hint.textContent = '들어보고 하나 고르세요'; hint.classList.remove('wrap'); }
+    if (note) { note.hidden = true; note.textContent = ''; }
+    renderFlowPanel();
     return;
   }
   const sel = selectedIndex(s);
   box.hidden = false;
-  list.innerHTML = urls.map(function (u, i) {
-    const on = i === sel;
-    return '<div class="track-row' + (on ? ' on' : '') + '">' +
-      '<span class="track-no">' + trackLabel(i) + '</span>' +
-      '<a class="track-listen" href="' + esc(u) + '" target="_blank" rel="noopener">🎧 ' + (i + 1) + '번 듣기</a>' +
-      '<button type="button" class="track-pick' + (on ? ' on' : '') + '" data-pick="' + i + '" aria-pressed="' + on + '">' +
-      (on ? '✓ 선택됨' : '이 곡으로 선택') + '</button>' +
-      '</div>';
-  }).join('');
+  if (!urls.length) {
+    if (title) title.textContent = '🎬 Flow 영상';
+    if (hint) { hint.textContent = '트랙 없이도 요청할 수 있어요'; hint.classList.add('wrap'); }
+    list.innerHTML = '<p class="track-empty">수노 곡이 도착하면 1번·2번 트랙을 듣고 마음에 드는 걸 고를 수 있어요. 지금은 고른 트랙 없이 요청해요.</p>';
+  } else {
+    if (title) title.textContent = '🎧 수노 트랙';
+    if (hint) { hint.textContent = '들어보고 하나 고르세요'; hint.classList.remove('wrap'); }
+    list.innerHTML = urls.map(function (u, i) {
+      const on = i === sel;
+      return '<div class="track-row' + (on ? ' on' : '') + '">' +
+        '<span class="track-no">' + trackLabel(i) + '</span>' +
+        '<a class="track-listen" href="' + esc(u) + '" target="_blank" rel="noopener">🎧 ' + (i + 1) + '번 듣기</a>' +
+        '<button type="button" class="track-pick' + (on ? ' on' : '') + '" data-pick="' + i + '" aria-pressed="' + on + '">' +
+        (on ? '✓ 선택됨' : '이 곡으로 선택') + '</button>' +
+        '</div>';
+    }).join('');
+  }
   if (cta) cta.innerHTML = flowCtaHTML(s);
+  if (note) {
+    if (urls.length && sel >= 0) { note.hidden = false; note.textContent = '선택한 트랙 분위기에 맞춰 장면 구성이 자동 반영됩니다'; }
+    else if (urls.length && sel < 0) { note.hidden = false; note.textContent = '트랙을 고르지 않아도 바로 요청할 수 있어요'; }
+    else { note.hidden = true; note.textContent = ''; }
+  }
+  renderFlowPanel();
 }
 function pickTrack(s, idx) {
   if (!s) return;
@@ -1854,6 +1948,7 @@ function pickTrack(s, idx) {
   save(true);
   refreshViews();
   queuePush(true);
+  if (selectedIndex(s) >= 0) openStageSectionInDetail(s.stage, true);
 }
 function requestAuto(id) {
   const s = DB.songs.find(x => x.id === id);
@@ -1898,6 +1993,7 @@ function requestFlow(id) {
   save(true);
   refreshViews();
   queuePush(true);
+  openStageSectionInDetail(s.stage, false);
   toast('Flow 영상 생성을 요청했어요 · 대기열에 올렸어요');
 }
 function cancelFlow(id) {
@@ -1917,11 +2013,41 @@ function openSection(n) {
   const wasOpen = acc.classList.contains('open');
   closeSections();
   if (wasOpen) return;
-  acc.classList.add('open');
+  setSectionOpen(n, true);
+}
+function setSectionOpen(n, open) {
+  const acc = document.querySelector('.acc[data-panel="' + n + '"]');
+  if (!acc) return;
+  acc.classList.toggle('open', !!open);
   const head = acc.querySelector('.acc-head');
-  if (head) head.setAttribute('aria-expanded', 'true');
+  if (head) head.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (!open) return;
   if (n === 0) requestAnimationFrame(autoGrowLyrics);
   if (n === 3) requestAnimationFrame(autoGrowDesc);
+}
+/* 단계마다 그 단계에서 쓸 섹션을 자동으로 펼친다 (0 요청/기획 = 접이식 닫힘) */
+function stageSectionFor(stage) {
+  if (stage === 1) return 1;
+  if (stage === 2) return 2;
+  if (stage === 3) return 3;
+  return -1;
+}
+function openStageSection(stage, scroll) {
+  const n = stageSectionFor(stage);
+  if (n < 0) { closeSections(); return; }
+  closeSections();
+  setSectionOpen(n, true);
+  if (!scroll) return;
+  const acc = document.querySelector('.acc[data-panel="' + n + '"]');
+  if (!acc) return;
+  setTimeout(function () {
+    try { acc.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { acc.scrollIntoView(); }
+  }, 70);
+}
+function openStageSectionInDetail(stage, scroll) {
+  const detail = $('#view-detail');
+  if (!detail || !detail.classList.contains('active')) return;
+  openStageSection(stage, scroll);
 }
 function closeSections() {
   $$('.acc').forEach(function (a) {
@@ -2082,6 +2208,40 @@ const SCENE_SETS = {
   5: ['도입', '1절', '후렴', '브리지', '엔딩']
 };
 const SCENE_LABELS = ['도입', '1절', '후렴', '브리지', '엔딩'];
+/* 장면별 기본 동작·구도·한국어 설명 — 비워 둔 칸은 이 값으로 프롬프트를 만들고,
+   ‘✨ 장면별 구도 자동 채우기’가 이 값을 입력칸에 직접 넣는다. */
+const SCENE_BEATS = {
+  bright: {
+    '영상':   { motion: 'moving gently and smiling', shot: 'medium shot', ko: '곡 전체 분위기를 담은 한 장면' },
+    '도입':   { motion: 'appearing and waving hello', shot: 'wide shot', ko: '노래가 시작되며 등장해 손을 흔드는 장면' },
+    '1절':    { motion: 'moving cheerfully in rhythm', shot: 'medium shot', ko: '리듬에 맞춰 즐겁게 움직이는 장면' },
+    '후렴':   { motion: 'joyful dancing and smiling brightly', shot: 'dynamic tracking shot', ko: '활짝 웃으며 신나게 춤추는 후렴 장면' },
+    '브리지': { motion: 'expressive warm moment, looking at the camera', shot: 'close-up', ko: '표정을 살린 클로즈업으로 잠깐 쉬어 가는 장면' },
+    '엔딩':   { motion: 'smiling and waving goodbye', shot: 'wide shot', ko: '손을 흔들며 인사하고 마무리하는 장면' }
+  },
+  calm: {
+    '영상':   { motion: 'moving gently and smiling softly', shot: 'medium shot', ko: '곡 전체 분위기를 담은 잔잔한 한 장면' },
+    '도입':   { motion: 'appearing slowly and glowing softly', shot: 'wide shot', ko: '조용히 등장해 천천히 빛나는 장면' },
+    '1절':    { motion: 'gently swaying to the melody', shot: 'medium shot', ko: '잔잔하게 흔들리며 노래를 들려주는 장면' },
+    '후렴':   { motion: 'singing softly in a warm glow', shot: 'soft medium-wide shot', ko: '부드러운 빛 속에서 감정을 담아 노래하는 장면' },
+    '브리지': { motion: 'a gentle expressive close-up', shot: 'close-up', ko: '가까이 다가가 표정을 비추는 장면' },
+    '엔딩':   { motion: 'slowly fading away with a soft smile', shot: 'slow pull-back wide shot', ko: '천천히 사라지며 마무리하는 장면' }
+  }
+};
+const SCENE_BEAT_ORDER = ['영상', '도입', '1절', '후렴', '브리지', '엔딩'];
+function sceneFlavor(s) {
+  return /자장가|발라드|묵상|카페/.test(String((s && s.theme) || '')) ? 'calm' : 'bright';
+}
+function sceneBeat(s, sc, i) {
+  const table = SCENE_BEATS[sceneFlavor(s)] || SCENE_BEATS.bright;
+  const byLabel = table[String((sc && sc.label) || '')];
+  if (byLabel) return byLabel;
+  return table[SCENE_BEAT_ORDER[Math.min(Math.max(Number(i) || 0, 0), SCENE_BEAT_ORDER.length - 1)]] || table['1절'];
+}
+function sceneKoDesc(s, sc, i) {
+  const own = String((sc && sc.koDesc) || '').trim();
+  return own || sceneBeat(s, sc, i).ko;
+}
 function renderRatio() {
   const s = cur();
   if (!s) return;
@@ -2108,12 +2268,16 @@ function renderVideoChips() {
   $('#scene-chips').innerHTML = build(SCENE_CHIPS, 'scene', s.video.scene);
   $('#motion-chips').innerHTML = build(MOTION_CHIPS, 'motion', s.video.motion);
 }
-function scenePrompt(s, sc) {
+function scenePrompt(s, sc, i) {
   const v = s.video;
+  const beat = sceneBeat(s, sc, i);
+  const single = !(Array.isArray(v.scenes) && v.scenes.length > 1);
   const ch = capFirst(withArticle(cleanPhrase(sc.character || v.character, 'a cute cartoon character')));
   const place = lowFirst(cleanPhrase(sc.scene || v.scene, 'on a soft pastel background'));
-  const mo = lowFirst(cleanPhrase(sc.motion || v.motion, 'moving gently and smiling'));
-  const shot = String(sc.shot == null ? '' : sc.shot).trim();
+  /* 장면마다 다른 기본 동작 — 공통 동작(v.motion)은 한 컷일 때만 쓴다 */
+  const moSrc = String(sc.motion || '').trim() || (single ? v.motion : '') || beat.motion;
+  const mo = lowFirst(cleanPhrase(moSrc, beat.motion));
+  const shot = String(sc.shot || '').trim() || beat.shot;
   const art = capFirst((ART[v.art] || ART.clay).en);
   const ratio = v.ratio === '9:16' ? '9:16 vertical' : '16:9 widescreen';
   const loop = v.loop ? 'seamless loop, ' : '';
@@ -2134,7 +2298,7 @@ function videoPrompt(s) {
 /* 장면 프롬프트 모음: 장면이 있으면 장면 순서대로, 없으면 한 컷 */
 function scenePrompts(s) {
   if (Array.isArray(s.video.scenes) && s.video.scenes.length) {
-    return s.video.scenes.map(sc => scenePrompt(s, sc));
+    return s.video.scenes.map((sc, i) => scenePrompt(s, sc, i));
   }
   return [videoPrompt(s)];
 }
@@ -2163,14 +2327,16 @@ function renderScenes() {
   }
   list.innerHTML = scenes.map((sc, i) => {
     const clip = (s.flowUrls && s.flowUrls[i]) || '';
+    const beat = sceneBeat(s, sc, i);
     return '<div class="scene" data-scene="' + i + '">' +
       '<div class="scene-head"><span class="scene-no">장면 ' + (i + 1) + '</span>' +
       '<select class="scene-label" data-slabel="' + i + '" aria-label="장면 ' + (i + 1) + ' 이름">' +
         SCENE_LABELS.map(l => '<option value="' + l + '"' + (sc.label === l ? ' selected' : '') + '>' + l + '</option>').join('') +
       '</select></div>' +
-      '<input class="field scene-in" data-sf="motion" data-si="' + i + '" value="' + esc(sc.motion || '') + '" placeholder="동작 (예: brushing teeth happily)" autocomplete="off">' +
-      '<input class="field scene-in" data-sf="shot" data-si="' + i + '" value="' + esc(sc.shot || '') + '" placeholder="구도 (예: wide shot / close-up)" autocomplete="off">' +
-      '<div class="prompt-box scene-prompt" id="scene-prompt-' + i + '">' + esc(sc.prompt || scenePrompt(s, sc)) + '</div>' +
+      '<input class="field scene-ko" data-sko="' + i + '" value="' + esc(sceneKoDesc(s, sc, i)) + '" placeholder="' + esc(beat.ko) + '" aria-label="장면 ' + (i + 1) + ' 한국어 설명" autocomplete="off">' +
+      '<input class="field scene-in" data-sf="motion" data-si="' + i + '" value="' + esc(sc.motion || '') + '" placeholder="동작 (예: ' + esc(beat.motion) + ')" autocomplete="off">' +
+      '<input class="field scene-in" data-sf="shot" data-si="' + i + '" value="' + esc(sc.shot || '') + '" placeholder="구도 (예: ' + esc(beat.shot) + ')" autocomplete="off">' +
+      '<div class="prompt-box scene-prompt" id="scene-prompt-' + i + '">' + esc(scenePrompt(s, sc, i)) + '</div>' +
       '<div class="scene-foot"><button type="button" class="mini-copy" data-copy="scene" data-si="' + i + '">복사</button>' +
         (clip ? '<a class="scene-link" href="' + esc(clip) + '" target="_blank" rel="noopener">🎬 장면 ' + (i + 1) + ' 클립 보기</a>' : '') +
       '</div></div>';
@@ -2183,10 +2349,14 @@ function renderVideoPrompts() {
   if (!box) return;
   const prompts = scenePrompts(s);
   const multi = Array.isArray(s.video.scenes) && s.video.scenes.length;
-  box.innerHTML = prompts.map((p, i) =>
-    '<div class="prompt-block">' + (multi ? '<b>장면 ' + (i + 1) + ' · ' + esc((s.video.scenes[i] || {}).label || '') + '</b>' : '') +
-    '<div class="prompt-box">' + esc(p) + '</div></div>'
-  ).join('');
+  box.innerHTML = prompts.map((p, i) => {
+    const sc = multi ? (s.video.scenes[i] || {}) : { label: '영상' };
+    const ko = sceneKoDesc(s, sc, i);
+    return '<div class="prompt-block">' +
+      '<b>장면 ' + (i + 1) + (multi ? ' · ' + esc(sc.label || '') : '') + '</b>' +
+      '<p class="ko-line">' + esc(ko) + '</p>' +
+      '<div class="prompt-box">' + esc(p) + '</div></div>';
+  }).join('');
   const single = $('#copy-video-btn'), all = $('#copy-scenes-btn');
   if (single) single.style.display = multi ? 'none' : '';
   if (all) all.style.display = multi ? '' : 'none';
@@ -2235,8 +2405,10 @@ function setSceneCount(n) {
   const next = [];
   for (let i = 0; i < n; i++) {
     const base = cur0[i] || stash[i] || { motion: '', shot: '' };
-    next.push({ label: labels[i] || SCENE_LABELS[i] || '장면', motion: base.motion || '', shot: base.shot || '',
-      character: base.character || '', scene: base.scene || '' });
+    const label = labels[i] || SCENE_LABELS[i] || '장면';
+    const beat = sceneBeat(s, { label: label }, i);
+    next.push({ label: label, motion: base.motion || '', shot: base.shot || '',
+      koDesc: base.koDesc || beat.ko, character: base.character || '', scene: base.scene || '' });
   }
   s.video.stash = stash;
   s.video.scenes = next;
@@ -2305,6 +2477,50 @@ function setSceneLabel(i, val) {
   syncScenePrompts(s);
   renderVideoPrompts();
   saveSoon();
+}
+/* 한국어 장면 설명 한 줄 — 입력 중에는 다시 그리지 않고 값만 저장 */
+function setSceneKoDesc(i, val) {
+  const s = cur();
+  if (!s || !s.video.scenes || !s.video.scenes[i]) return;
+  s.video.scenes[i].koDesc = val;
+  s.updatedAt = Date.now();
+  renderVideoPrompts();
+  saveSoon();
+}
+/* ✨ 장면별 구도 자동 채우기 — 지금 장면 수만큼 동작·구도·한국어 설명을 곡에 맞게 다르게 채운다 */
+function fillSceneBeats() {
+  const s = cur();
+  if (!s) return;
+  if (!Array.isArray(s.video.scenes) || !s.video.scenes.length) {
+    toast('먼저 장면 수(1~5컷)를 골라 주세요');
+    const seg = $('#scene-count-seg');
+    if (seg) { try { seg.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} }
+    return;
+  }
+  const before = s.video.scenes.map(sc => ({ motion: sc.motion || '', shot: sc.shot || '', koDesc: sc.koDesc || '' }));
+  s.video.scenes.forEach((sc, i) => {
+    const beat = sceneBeat(s, sc, i);
+    sc.motion = beat.motion;
+    sc.shot = beat.shot;
+    sc.koDesc = String(sc.koDesc || '').trim() || beat.ko;
+  });
+  s.updatedAt = Date.now();
+  syncScenePrompts(s);
+  renderScenes();
+  renderVideoPrompts();
+  save(true);
+  queuePush(true);
+  toastUndo('장면 ' + s.video.scenes.length + '개의 구도를 채웠어요', '되돌리기', function () {
+    if (!s.video.scenes || s.video.scenes.length !== before.length) return;
+    s.video.scenes.forEach((sc, i) => { sc.motion = before[i].motion; sc.shot = before[i].shot; sc.koDesc = before[i].koDesc; });
+    s.updatedAt = Date.now();
+    syncScenePrompts(s);
+    renderScenes();
+    renderVideoPrompts();
+    save(true);
+    queuePush(true);
+    toast('구도를 되돌렸어요');
+  });
 }
 
 /* ---------- ④ 업로드 ---------- */
@@ -2603,9 +2819,10 @@ function wire() {
   detail.addEventListener('click', function (e) {
     const s = cur();
     if (!s) return;
-    const el = e.target.closest('[data-step],[data-stage],[data-tag],[data-preset],[data-inst],[data-voc],[data-mood],[data-bpm],[data-ratio],[data-art],[data-char],[data-scene],[data-motion],[data-check],[data-copy],[data-goto],[data-finish],[data-auto],[data-auto-cancel],[data-flow],[data-flow-cancel],[data-scene-count],[data-pick],[data-acc]');
+    const el = e.target.closest('[data-step],[data-stage],[data-tag],[data-preset],[data-inst],[data-voc],[data-mood],[data-bpm],[data-ratio],[data-art],[data-char],[data-scene],[data-motion],[data-check],[data-copy],[data-goto],[data-finish],[data-auto],[data-auto-cancel],[data-flow],[data-flow-cancel],[data-scene-count],[data-pick],[data-acc],[data-fill-scenes]');
     if (!el) return;
     const d = el.dataset;
+    if (d.fillScenes) { fillSceneBeats(); return; }
     if (d.acc != null) { openSection(Number(d.acc)); return; }
     if (d.pick != null) { pickTrack(s, Number(d.pick)); return; }
     if (d.sceneCount) { setSceneCount(Number(d.sceneCount)); return; }
@@ -2621,6 +2838,8 @@ function wire() {
       renderStagePicker();
       renderChecks();
       updateSummaries();
+      renderTrackBox();
+      openStageSection(s.stage, true);
       toast('‘' + STAGES[s.stage].label + '’ 단계로 옮겼어요');
       return;
     }
@@ -2704,6 +2923,8 @@ function wire() {
 
   /* 장면 입력 (다시 그리지 않고 값만 반영해 입력 중 포커스를 잃지 않게) */
   $('#scene-list').addEventListener('input', function (e) {
+    const ko = e.target.closest('[data-sko]');
+    if (ko) { setSceneKoDesc(Number(ko.dataset.sko), ko.value); return; }
     const el = e.target.closest('[data-sf]');
     if (!el) return;
     setSceneField(Number(el.dataset.si), el.dataset.sf, el.value);
