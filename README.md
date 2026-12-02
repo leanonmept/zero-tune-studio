@@ -17,7 +17,7 @@
 |---|---|
 | `index.html` | 앱 전체 (화면·스타일·로직 포함, 단일 파일) |
 | `manifest.json` | PWA 매니페스트 (홈 화면 추가용) |
-| `sw.js` | 서비스 워커 — 오프라인 캐시 (`zero-tune-studio-v7`) |
+| `sw.js` | 서비스 워커 — 오프라인 캐시 (`zero-tune-studio-v8`) |
 | `icon-192.png` / `icon-512.png` | 앱 아이콘 |
 | `apple-touch-icon.png` | iOS 홈 화면 아이콘 |
 

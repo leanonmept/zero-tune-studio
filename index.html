@@ -2955,6 +2955,9 @@ function doCopy(kind, el) {
 /* ---------- 시트 ---------- */
 function openSheet(id) {
   closeSheets();
+  /* 시트가 열리면 따라오던 토스트(삭제 실행 취소 등)는 치운다 — 시트 버튼을 가리지 않게 */
+  const toastEl = $('#toast');
+  if (toastEl) { clearTimeout(toastTimer); toastEl.classList.remove('on'); }
   const sh = $(id);
   if (!sh) return;
   $('#backdrop').classList.add('on');
