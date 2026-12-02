@@ -17,7 +17,7 @@
 |---|---|
 | `index.html` | 앱 전체 (화면·스타일·로직 포함, 단일 파일) |
 | `manifest.json` | PWA 매니페스트 (홈 화면 추가용) |
-| `sw.js` | 서비스 워커 — 오프라인 캐시 (`zero-tune-studio-v8`) |
+| `sw.js` | 서비스 워커 — 오프라인 캐시 (`zero-tune-studio-v9`) |
 | `icon-192.png` / `icon-512.png` | 앱 아이콘 |
 | `apple-touch-icon.png` | iOS 홈 화면 아이콘 |
 
@@ -111,8 +111,12 @@
   샘플 곡(치카치카 양치송·무지개 숫자 기차·달님 자장가)과 새 곡의 기본 장면에도 한국어 설명이 들어갑니다.
 - **`✨ 장면별 구도 자동 채우기`**: 지금 장면 수만큼 동작·구도·설명을 곡 주제(밝은 곡/잔잔한 곡)에 맞춰 서로 다르게 채우고 바로 동기화합니다(되돌리기 가능).
   비워 두고 `🎬 Flow 영상 요청`을 눌러도 AI가 곡 내용에 맞게 장면마다 채워서 생성합니다.
-- 프롬프트는 `공통캐릭터, 공통배경, 동작, 구도. 화풍. Same character, same background and lighting as every other clip, …` 형태로
-  장면 간 연속성을 문장으로 고정합니다.
+- **저작권 안전 기본값**: 프롬프트마다 `Original character design, non-copyrighted, no trademarked characters`가 기본으로 붙고,
+  `toy train`·`toy car` 같은 사물·탈것 표현은 `cute simple wooden toy train with no face`처럼
+  얼굴 달린 유명 캐릭터(토마스 기차 등)를 떠올리지 않는 목제 장난감 표현으로 바뀝니다(기찻길 `train track`은 그대로).
+  화풍도 상표 이름 없이 `cute 3D clay animation, …`로 표기합니다. 기존 `s-train`·`s-moon`에 저장된 곡 데이터는 건드리지 않습니다.
+- 프롬프트는 `공통캐릭터, 공통배경, 동작, 구도. 화풍. Original character design, non-copyrighted, no trademarked characters. Same character, same background and lighting as every other clip, …` 형태로
+  장면 간 연속성과 오리지널 캐릭터 조건을 문장으로 고정합니다.
 
 ## 데이터
 

@@ -615,6 +615,7 @@ input[type=range]{flex:1 1 auto;accent-color:var(--ink);height:4px}
           <div class="card">
             <h2 class="card-h">Flow(Veo) 영상 프롬프트</h2>
             <p class="hint">Google Flow에 장면별로 하나씩 붙여넣고 8초 클립을 이어 붙이면 한 곡이 완성돼요.</p>
+            <p class="hint">유명 캐릭터와 겹치지 않게 ‘오리지널 캐릭터(original character design, non-copyrighted, no trademarked characters)’ 조건이 모든 프롬프트에 기본으로 들어가요.</p>
             <div id="video-prompts"></div>
             <div style="height:10px"></div>
             <button class="copy-btn fill-scenes-btn" data-fill-scenes="1" id="btn-fill-scenes">✨ 장면별 구도 자동 채우기</button>
@@ -954,7 +955,7 @@ const MOOD = [
 
 /* ---------- Flow 화풍 / 장면 칩 ---------- */
 const ART = {
-  clay:   { emo: '🧸', label: '3D 픽사풍 클레이', en: 'cute 3D clay animation, Pixar-style soft clay texture, rounded shapes' },
+  clay:   { emo: '🧸', label: '3D 클레이 스타일', en: 'cute 3D clay animation, soft rounded clay texture, warm storybook lighting' },
   water:  { emo: '🎨', label: '부드러운 수채화 동화', en: 'soft watercolor storybook illustration, pastel palette, paper texture' },
   pastel: { emo: '🌈', label: '파스텔 2D 애니메이션', en: 'pastel 2D flat animation, clean vector shapes, gentle motion' }
 };
@@ -987,7 +988,7 @@ const KO_EN = [
   ['손을 씻','washing hands'], ['양치질','brushing teeth'],
   ['미끄럼틀','a slide'], ['물고기','a little fish'], ['곰돌이','a round brown bear cub'],
   ['병아리','a chubby yellow chick'], ['고양이','a tiny sleepy kitten'], ['강아지','a happy puppy'],
-  ['무지개','a rainbow'], ['기차','a cute toy train'], ['나무','green trees'], ['숲','a forest'],
+  ['무지개','a rainbow'], ['기차','a cute simple wooden toy train with no face'], ['나무','green trees'], ['숲','a forest'],
   ['바다','the sea'], ['하늘','the sky'], ['구름','a smiling little cloud'], ['사과','a shiny red apple'],
   ['토끼','a fluffy white bunny'], ['곰','a round brown bear cub'], ['별님','little stars'],
   ['달님','a friendly crescent moon'], ['별','little stars'], ['달','a friendly crescent moon'],
@@ -1086,7 +1087,7 @@ function sampleSongs() {
         '[Outro]', '다음 역은 열까지!'
       ].join('\n'),
       style: { preset: 'learn', instruments: ['marimba','glockenspiel','piano'], vocals: ['warm female vocal','kids choir'], bpm: 112, moods: ['bright','cute'] },
-      video: { ratio: '9:16', art: 'pastel', character: 'a cute toy train', scene: 'on a rainbow train track', motion: 'rolling and counting', loop: true },
+      video: { ratio: '9:16', art: 'pastel', character: 'a cute simple wooden toy train with no face', scene: 'on a rainbow train track', motion: 'rolling and counting', loop: true },
       youtube: { title: '', desc: '', tags: '' },
       checks: { paid: false, unlisted: false, kids: false, publish: false },
       status: '', sunoUrls: [], selectedSunoIndex: -1, flowStatus: '', flowUrls: [],
@@ -1215,7 +1216,7 @@ const SCENE_SEED = {
     { label: '도입', motion: 'appearing and waving hello', shot: 'wide shot', koDesc: '무지개 기차가 트랙에 나타나 손을 흔드는 장면' },
     { label: '1절', motion: 'rolling and counting the colorful cars', shot: 'medium shot', koDesc: '기차가 숫자 칸을 하나씩 지나며 세는 장면' },
     { label: '후렴', motion: 'rolling faster and bouncing to the beat', shot: 'dynamic tracking shot', koDesc: '무지개 트랙을 신나게 달리며 숫자를 세는 후렴 장면' },
-    { label: '브리지', motion: 'a cheerful close-up of the toy train smiling', shot: 'close-up', koDesc: '기차 얼굴을 가까이 비추는 장면' },
+    { label: '브리지', motion: 'a cheerful close-up of the colorful wooden train cars', shot: 'close-up', koDesc: '알록달록한 기차 칸을 가까이 비추는 장면' },
     { label: '엔딩', motion: 'slowing down and waving goodbye', shot: 'wide shot', koDesc: '기차가 천천히 멈추며 인사하는 장면' }
   ],
   's-moon': [
@@ -2527,32 +2528,53 @@ function renderVideoChips() {
   $('#scene-chips').innerHTML = build(SCENE_CHIPS, 'scene', s.video.scene);
   $('#motion-chips').innerHTML = build(MOTION_CHIPS, 'motion', s.video.motion);
 }
+/* ---------- 저작권 안전 장치 ----------
+   유명 IP(토마스 기차·디즈니·뽀로로 등)와 닮지 않도록, 사물·탈것 기본 표현에서
+   얼굴 달린 캐릭터를 떠올릴 말은 안전한 오리지널 표현으로 다듬고(safeSubject),
+   모든 장면 프롬프트에 오리지널 캐릭터 보장 문구(SAFE_TAIL)를 기본으로 붙인다. */
+const SAFE_TAIL = 'original character design, non-copyrighted, no trademarked characters';
+/* ‘toy train’·‘toy car’ 같은 사물 표현 → 얼굴 없는 목제 장난감 표현.
+   이미 ‘with no face’가 붙었거나 기찻길(track·station·set)을 가리키면 건드리지 않는다. */
+const SAFE_SUBJECT_RE = /(?:\bcute\s+)?\btoy\s+(train|car|bus|truck)\b(?:\s+with\s+a\s+face)?(?!\s+(?:with\s+no\s+face|track|station|set)\b)/gi;
+function safeSubject(text) {
+  let out = String(text == null ? '' : text).replace(SAFE_SUBJECT_RE,
+    (m, kind) => 'cute simple wooden toy ' + String(kind).toLowerCase() + ' with no face');
+  /* 얼굴 없는 사물에 ‘웃는 표정’ 묘사가 남으면 앞뒤가 맞지 않으니 걷어 낸다 */
+  if (/with no face/i.test(out)) {
+    out = out.replace(/\b(?:smiling|smile|grinning|giggling)\b/gi, '')
+      .replace(/\s+,/g, ',').replace(/,\s*,/g, ',')
+      .replace(/\s+([.!])/g, '$1').replace(/\s{2,}/g, ' ').trim()
+      .replace(/,\s*$/, '');
+  }
+  return out;
+}
 function scenePrompt(s, sc, i) {
   const v = s.video;
   const beat = sceneBeat(s, sc, i);
   const single = !(Array.isArray(v.scenes) && v.scenes.length > 1);
-  const ch = capFirst(withArticle(cleanPhrase(sc.character || v.character, 'a cute cartoon character')));
+  const ch = capFirst(withArticle(safeSubject(cleanPhrase(sc.character || v.character, 'an original cute cartoon character'))));
   const place = lowFirst(cleanPhrase(sc.scene || v.scene, 'on a soft pastel background'));
   /* 장면마다 다른 기본 동작 — 공통 동작(v.motion)은 한 컷일 때만 쓴다 */
   const moSrc = String(sc.motion || '').trim() || (single ? v.motion : '') || beat.motion;
-  const mo = lowFirst(cleanPhrase(moSrc, beat.motion));
+  const mo = lowFirst(safeSubject(cleanPhrase(moSrc, beat.motion)));
   const shot = String(sc.shot || '').trim() || beat.shot;
   const art = capFirst((ART[v.art] || ART.clay).en);
   const ratio = v.ratio === '9:16' ? '9:16 vertical' : '16:9 widescreen';
   const loop = v.loop ? 'seamless loop, ' : '';
   return ch + ', ' + place + ', ' + mo + (shot ? ', ' + lowFirst(shot) : '') + '. ' + art +
-    '. Same character, same background and lighting as every other clip, consistent style, no text or letters, ' +
+    '. ' + capFirst(SAFE_TAIL) + '. Same character, same background and lighting as every other clip, consistent style, no text or letters, ' +
     ratio + ', ' + loop + '8 seconds.';
 }
 function videoPrompt(s) {
   const v = s.video;
-  const ch = capFirst(withArticle(cleanPhrase(v.character, 'a cute cartoon character')));
+  const ch = capFirst(withArticle(safeSubject(cleanPhrase(v.character, 'an original cute cartoon character'))));
   const sc = lowFirst(cleanPhrase(v.scene, 'on a soft pastel background'));
-  const mo = lowFirst(cleanPhrase(v.motion, 'moving gently and smiling'));
+  const mo = lowFirst(safeSubject(cleanPhrase(v.motion, 'moving gently and smiling')));
   const art = capFirst((ART[v.art] || ART.clay).en);
   const ratio = v.ratio === '9:16' ? '9:16 vertical' : '16:9 widescreen';
   const loop = v.loop ? 'seamless loop, ' : '';
-  return ch + ', ' + sc + ', ' + mo + '. ' + art + '. Soft warm lighting, child-friendly, no text or letters, ' + ratio + ', ' + loop + '8 seconds.';
+  return ch + ', ' + sc + ', ' + mo + '. ' + art + '. ' + capFirst(SAFE_TAIL) +
+    '. Soft warm lighting, child-friendly, no text or letters, ' + ratio + ', ' + loop + '8 seconds.';
 }
 /* 장면 프롬프트 모음: 장면이 있으면 장면 순서대로, 없으면 한 컷 */
 function scenePrompts(s) {
