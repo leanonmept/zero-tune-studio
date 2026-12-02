@@ -198,3 +198,17 @@ Playwright 390×844 · API 스텁 로컬 검증 — 4단계 각각 해당 섹션
 이전 검증(2026-12-02 개편): 보드 필터·카드 상태/액션 1개, 요청 메모 저장·동기화, 아코디언 단일 열림·가사 자동 높이,
 `곡 만들어줘`→`status:queued`(단계 ②), 취소, 트랙 선택→`selectedSunoIndex`(단계 ③),
 `🎬 Flow 영상 요청`→`flowStatus:queued`, 새로고침 유지, 스와이프 삭제+실행 취소.
+
+## 검증 (2026-12-02 장르 프리셋 20종 · 테마 자동 연동)
+
+Playwright 390×844 라이브(`https://leanonmept.github.io/zero-tune-studio/?v=v10verify`, 캐시 `zero-tune-studio-v10`) —
+프리셋 카드 20개(2열·10행·카드 높이 50px)가 테마 순서대로 뜨고, 20개를 차례로 눌러 **스타일 프롬프트가 프리셋 문장으로 바뀌고
+BPM·악기·보컬·분위기 칩이 함께 켜지는 것** 확인. 새 곡 시트 테마 칩 20개, `K-POP`→`kpop(118)`·`트로트`→`trot(124)`·
+`영화 OST`→`cinematic(76)`·`명상·수면`→`meditation(62)`·`인디 밴드`→`indie(96)`로 **만들자마자 `style`과 ② 프리셋 카드가 맞춰짐**.
+가로 넘침 0건·콘솔 오류 0건, 쓰기(PUT) 2건은 스텁으로 막음. **검증 전/후 Cloudflare KV `songs`·`meta` 깊은 비교 동일.**
+로컬 검증은 같은 항목 + 데이터 일관성(프리셋 20 ↔ 테마 20 1:1, 새 태그가 `INST` 49·`VOC` 20·`MOOD` 23 칩에 모두 존재,
+새 10종 프롬프트 200자 이내·서로 다름, `sceneFlavor`가 자장가·발라드·R&B·재즈·OST·명상 테마에서 `calm`)까지 PASS.
+검증 시점 KV: `s-train`은 이미 `style.preset=toddler`(테마 학습, 14:39 갱신)였고 `s-moon`은 16:38 사용자가 휴지통으로 옮긴 상태 —
+이번 작업은 기존 곡 데이터를 읽기만 했고 쓰지 않았다.
+스크립트: `work/zero-tune-studio-verify/presets_local.py` · `work/zero-tune-studio-verify/presets_live.py`.
+스크린샷: `downloads/suno-studio-verify/live_presets_20.png` · `live_presets_newsheet.png` · `presets_20_grid.png` · `presets_20_style.png`.
