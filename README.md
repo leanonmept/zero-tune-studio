@@ -1,7 +1,12 @@
 # 🎵 제로튠스튜디오
 
+**라이브: https://leanonmept.github.io/zero-tune-studio/** · 저장소: `leanonmept/zero-tune-studio` (Public)
+
 수노(Suno)로 동요부터 발라드·포크·로파이·시티팝·CCM까지 만들고, Google Flow(Veo)로 **장면 1~5컷 영상**을 붙여
 유튜브에 올리기까지 — **가사·스타일 → 수노 → 멀티영상 → 업로드** 네 단계를 한 화면에서 관리하는 모바일 웹앱(PWA)입니다.
+
+디자인: 화이트·슬레이트 미니멀 + 인디고 포인트(뮤직·영상 스튜디오 톤). 이전 이름 `수노 동요 스튜디오`(저장소 `suno-kids-studio`)는
+같은 데이터(KV)를 쓰며, 홈 화면용 안내 배너만 남겨 두었습니다.
 
 ## 파일 구성
 
@@ -9,7 +14,7 @@
 |---|---|
 | `index.html` | 앱 전체 (화면·스타일·로직 포함, 단일 파일) |
 | `manifest.json` | PWA 매니페스트 (홈 화면 추가용) |
-| `sw.js` | 서비스 워커 — 오프라인 캐시 (`suno-kids-studio-v3`) |
+| `sw.js` | 서비스 워커 — 오프라인 캐시 (`zero-tune-studio-v2`) |
 | `icon-192.png` / `icon-512.png` | 앱 아이콘 |
 | `apple-touch-icon.png` | iOS 홈 화면 아이콘 |
 
