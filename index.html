@@ -600,7 +600,7 @@ input[type=range]{accent-color:var(--accent)}
 .swipe-del .ico{font-size:17px;line-height:1.1}
 .swipe-del:active{background:#b91c1c}
 #toast.on{pointer-events:auto}
-#toast{display:flex;align-items:center;gap:10px;max-width:none;width:calc(100% - 40px);justify-content:center}
+#toast{display:flex;align-items:center;gap:10px;max-width:min(420px,calc(100vw - 40px))}
 #toast .toast-act{
   flex:0 0 auto;border:0;border-radius:999px;padding:6px 11px;background:rgba(255,255,255,.16);color:#fff;
   font-size:12px;font-weight:800;letter-spacing:-.2px;
