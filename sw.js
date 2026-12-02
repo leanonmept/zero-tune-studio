@@ -1,5 +1,5 @@
 /* 수노 동요 스튜디오 — 오프라인 캐시 서비스 워커 */
-const CACHE = 'zero-tune-studio-v9';
+const CACHE = 'zero-tune-studio-v10';
 const ASSETS = [
   './',
   './index.html',

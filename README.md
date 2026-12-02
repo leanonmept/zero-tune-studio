@@ -17,7 +17,7 @@
 |---|---|
 | `index.html` | 앱 전체 (화면·스타일·로직 포함, 단일 파일) |
 | `manifest.json` | PWA 매니페스트 (홈 화면 추가용) |
-| `sw.js` | 서비스 워커 — 오프라인 캐시 (`zero-tune-studio-v9`) |
+| `sw.js` | 서비스 워커 — 오프라인 캐시 (`zero-tune-studio-v10`) |
 | `icon-192.png` / `icon-512.png` | 앱 아이콘 |
 | `apple-touch-icon.png` | iOS 홈 화면 아이콘 |
 
@@ -82,20 +82,39 @@
 - 주소는 카드 아래 입력칸에 붙여 넣고 `저장`(또는 Enter), `주소 지우기`로 되돌립니다. `http(s)` 주소만 받습니다.
 - 미리보기가 있으면 ④ 단계 제목 오른쪽에 `미리보기 ✓`가 붙습니다.
 
-### 장르 프리셋 10종
+### 장르 프리셋 20종 · 새 곡 테마와 자동 연동
 
-| 프리셋 | 기본 BPM | 핵심 스타일 |
+| 프리셋 (테마) | 기본 BPM | 핵심 스타일 |
 |---|---|---|
-| **핑크퐁·뽀로로 유아 율동곡** (기본값) | 118 | `Korean toddler action song, nursery rhyme, cute childlike vocal, kids choir, marimba, glockenspiel, toy piano, bouncy tuba bass, hand claps, cartoon sfx, simple repetitive melody, clean Korean pronunciation` |
-| 신나는 율동 동요 | 128 | Korean kids dance-pop |
-| 숫자·한글 놀이송 | 112 | counting & hangul learning song |
-| 동물·자연 동요 | 100 | animal & nature kids song |
-| 포근한 자장가 | 72 | Korean lullaby |
-| 한국어 발라드 | 72 | Korean ballad, 피아노·현악·감성 보컬 |
-| 어쿠스틱 포크 | 100 | Korean acoustic folk, 핑거스타일 기타·하모니카 |
-| 시티팝 | 108 | Korean city pop |
-| 로파이·카페 BGM | 80 | lo-fi cafe BGM, 연주곡 |
-| CCM·묵상 찬양 | 68 | Korean CCM worship |
+| **핑크퐁·뽀로로 유아 율동곡** (생활습관, 기본값) | 118 | `Korean toddler action song, nursery rhyme, cute childlike vocal, kids choir, marimba, glockenspiel, toy piano, bouncy tuba bass, hand claps, cartoon sfx, simple repetitive melody, clean Korean pronunciation` |
+| 신나는 율동 동요 (율동) | 128 | Korean kids dance-pop |
+| 숫자·한글 놀이송 (학습) | 112 | counting & hangul learning song |
+| 동물·자연 동요 (자연·동물) | 100 | animal & nature kids song |
+| 포근한 자장가 (자장가) | 72 | Korean lullaby |
+| K-POP 댄스 (K-POP) | 118 | Korean K-pop dance-pop, 신스 리드·전자 드럼·단체 보컬 |
+| 한국어 발라드 (발라드) | 72 | Korean ballad, 피아노·현악·감성 보컬 |
+| R&B·소울 (R&B·소울) | 84 | Korean R&B soul, 일렉트릭 피아노·핑거 스냅 |
+| 감성 힙합 (감성 힙합) | 90 | Korean melodic hip-hop, 붐뱁 드럼·로파이 피아노 루프 |
+| 청량 모던 록 (모던 록) | 138 | Korean modern pop rock, 디스토션 기타·함성 보컬 |
+| 인디 팝·밴드 (인디 밴드) | 96 | Korean indie pop band, 쟁글 기타·빈티지 오르간 |
+| 어쿠스틱 포크 (포크) | 100 | Korean acoustic folk, 핑거스타일 기타·하모니카 |
+| 시티팝 (시티팝) | 108 | Korean city pop |
+| 신나는 트로트 (트로트) | 124 | upbeat Korean trot, 브라스 섹션·비브라토 보컬 |
+| 신스웨이브·일렉트로 (일렉트로닉) | 108 | retro synthwave electronic, 아날로그 신스·게이트 드럼 |
+| 로파이·카페 BGM (카페 BGM) | 80 | lo-fi cafe BGM, 연주곡 |
+| 재즈·보사노바 (재즈·보사노바) | 92 | acoustic jazz and bossa nova, 업라이트 베이스·비브라폰 |
+| 영화 OST·오케스트라 (영화 OST) | 76 | cinematic orchestral score, 오케스트라·팀파니·프렌치 호른 |
+| 수면·명상 연주곡 (명상·수면) | 62 | deep sleep ambient meditation, 싱잉볼·앰비언트 패드 |
+| CCM·묵상 찬양 (묵상·CCM) | 68 | Korean CCM worship |
+
+- `THEME_PRESET`이 새 곡의 테마를 프리셋에 1:1로 잇습니다 — 새 곡 시트에서 `K-POP`을 고르면
+  `style.preset = kpop`과 악기·보컬·분위기·BPM이 자동으로 채워지고, ② 수노 스타일을 열면 그 프리셋 카드가 켜져 있습니다.
+- 프리셋 그리드는 테마와 같은 순서(동요·키즈 → 팝·밴드 → 레트로 → 잔잔한 곡)의 2열 카드이고,
+  390px 폭에서 카드 높이 50px·6px 안쪽 여백으로 20개를 스크롤 한 번에 훑을 수 있게 줄였습니다(360px 미만은 영어 줄 숨김).
+- 새로 쓴 악기·보컬·분위기 태그는 모두 `INST`(49)·`VOC`(20)·`MOOD`(23) 칩에 들어 있고,
+  프리셋을 고르면 해당 칩이 함께 켜집니다.
+- 새 곡의 Flow 장면 기본 설명도 테마를 따라갑니다 — 차분한 테마(자장가·발라드·R&B·재즈·OST·명상 등)는
+  `calm`, 나머지는 `bright` 장면 문장으로 시작합니다. (`sceneFlavor`)
 
 200자를 넘으면 **앞 200자가 가장 세게 반영**된다는 안내가 카운터에 붙습니다.
 

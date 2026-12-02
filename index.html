@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>제로튠스튜디오 — 가사·스타일 → 수노 → 멀티영상 → 유튜브</title>
-<meta name="description" content="수노(Suno)로 동요부터 발라드·포크·로파이·시티팝·CCM까지 — 가사·스타일 프롬프트, Flow 멀티 장면 영상, 유튜브 업로드 체크를 한 곳에서 관리하는 제작 보드">
+<meta name="description" content="수노(Suno)로 동요부터 K-POP·힙합·록·재즈·트로트·영화 OST까지 20가지 장르 — 가사·스타일 프롬프트, Flow 멀티 장면 영상, 유튜브 업로드 체크를 한 곳에서 관리하는 제작 보드">
 <meta name="theme-color" content="#f6f7fb">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -289,11 +289,12 @@ textarea.field{resize:vertical}
 .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(17,24,39,.08)}
 
 /* 프리셋 */
-.preset-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.preset{display:flex;flex-direction:column;gap:2px;text-align:left;min-height:56px;padding:10px 11px;border-radius:12px;border:1px solid var(--line);background:#fff}
-.preset b{font-size:12px;font-weight:800;letter-spacing:-.3px;color:var(--ink)}
-.preset span{font-size:9px;color:var(--ink4);line-height:1.35;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.preset-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;align-content:start}
+.preset{display:flex;flex-direction:column;justify-content:center;gap:2px;text-align:left;min-height:50px;padding:8px 10px;border-radius:11px;border:1px solid var(--line);background:#fff;transition:border-color .12s,box-shadow .12s}
+.preset b{font-size:11.5px;font-weight:800;letter-spacing:-.35px;color:var(--ink);line-height:1.3}
+.preset span{font-size:9px;color:var(--ink4);line-height:1.3;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical}
 .preset.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+@media (max-width:359px){.preset-grid{gap:6px}.preset{padding:7px 8px}.preset b{font-size:11px}.preset span{display:none}}
 .bpm-row{display:flex;align-items:center;gap:10px;margin:14px 0 10px}
 .bpm-label{font-size:11.5px;font-weight:700;color:var(--ink3)}
 .bpm-val{font-size:13px;font-weight:800;color:var(--ink);min-width:34px;text-align:right}
@@ -690,7 +691,7 @@ input[type=range]{flex:1 1 auto;accent-color:var(--ink);height:4px}
   <div class="sheet" id="sheet-new" role="dialog" aria-modal="true" aria-labelledby="new-h">
     <div class="grab"></div>
     <h3 id="new-h">새 곡</h3>
-    <p class="hint">제목을 정하고, 열리는 화면에서 요청 메모를 적으면 돼요.</p>
+    <p class="hint">제목을 정하고 장르를 고르면, 수노 스타일 프리셋까지 그 장르로 미리 맞춰져요.</p>
     <input id="new-title" class="field" placeholder="예) 바다 밤 발라드" maxlength="60" autocomplete="off">
     <div class="chiprow" id="new-theme"></div>
     <div class="sheet-actions">
@@ -821,15 +822,27 @@ const STAGES = [
   { label: '영상 제작' },
   { label: '업로드 완료' }
 ];
+/* 이 순서가 프리셋 그리드 순서도 정한다 — 동요·키즈 → 팝·밴드 → 레트로 → 잔잔한 곡 (PRESET_ORDER) */
 const THEMES = [
-  { name: '생활습관', desc: '양치·손 씻기처럼 매일 하는 습관을 노래로 배워요.', tag: '생활습관동요' },
-  { name: '학습',     desc: '숫자·한글을 리듬으로 익히는 놀이송이에요.',       tag: '학습동요' },
-  { name: '자장가',   desc: '잠자리에서 들려주는 포근한 자장가예요.',           tag: '자장가' },
-  { name: '율동',     desc: '따라 부르고 따라 추는 신나는 율동 동요예요.',       tag: '율동동요' },
+  { name: '생활습관', desc: '양치·손 씻기처럼 매일 하는 습관을 노래로 배워요.', tag: '생활습관동요', kids: true },
+  { name: '학습',     desc: '숫자·한글을 리듬으로 익히는 놀이송이에요.',       tag: '학습동요', kids: true },
+  { name: '율동',     desc: '따라 부르고 따라 추는 신나는 율동 동요예요.',       tag: '율동동요', kids: true },
+  { name: '자연·동물', desc: '동물과 자연을 노래하는 포근한 동요예요.',          tag: '자연동요', kids: true },
+  { name: '자장가',   desc: '잠자리에서 들려주는 포근한 자장가예요.',           tag: '자장가', kids: true },
+  { name: 'K-POP',    desc: '아이돌 댄스팝처럼 후렴이 확실한 한국어 팝이에요.', tag: 'KPOP' },
   { name: '발라드',   desc: '감정을 담아 천천히 쌓아 올리는 한국어 발라드예요.', tag: '발라드' },
+  { name: 'R&B·소울', desc: '그루브 위에 감정을 얹는 한국어 R&B·소울이에요.',   tag: '알앤비' },
+  { name: '감성 힙합', desc: '잔잔한 루프 위에 이야기를 얹는 멜로딕 힙합이에요.', tag: '힙합' },
+  { name: '모던 록',  desc: '청량한 기타와 시원한 후렴의 모던 록이에요.',       tag: '모던록' },
+  { name: '인디 밴드', desc: '기타·드럼이 살아 있는 담백한 인디 팝이에요.',       tag: '인디밴드' },
   { name: '포크',     desc: '기타 하나로 이야기하듯 부르는 어쿠스틱 포크예요.', tag: '포크' },
-  { name: '카페 BGM', desc: '말 없이 틀어 두기 좋은 로파이·카페 음악이에요.',   tag: '카페BGM' },
   { name: '시티팝',   desc: '밤 드라이브에 어울리는 레트로 시티팝이에요.',     tag: '시티팝' },
+  { name: '트로트',   desc: '흥겨운 꺾기와 브라스가 살아 있는 한국어 트로트예요.', tag: '트로트' },
+  { name: '일렉트로닉', desc: '네온 밤 드라이브 같은 신스웨이브 일렉트로닉이에요.', tag: '신스웨이브' },
+  { name: '카페 BGM', desc: '말 없이 틀어 두기 좋은 로파이·카페 음악이에요.',   tag: '카페BGM' },
+  { name: '재즈·보사노바', desc: '카페에 어울리는 어쿠스틱 재즈·보사노바예요.',  tag: '재즈' },
+  { name: '영화 OST', desc: '장면이 그려지는 웅장한 오케스트라 곡이에요.',     tag: '영화OST' },
+  { name: '명상·수면', desc: '잠들기 전 틀어 두는 잔잔한 명상 연주곡이에요.',    tag: '명상음악' },
   { name: '묵상·CCM', desc: '조용히 마음을 가라앉히는 묵상·찬양 곡이에요.',     tag: 'CCM' }
 ];
 const FILTERS = [
@@ -928,29 +941,140 @@ const PRESETS = {
     moods: ['peaceful', 'reverent'],
     tail: 'quiet meditation build',
     prompt: 'Korean CCM worship, gentle male vocal, piano, ambient pad, acoustic guitar, peaceful and reverent, 68 BPM, quiet meditation build'
+  },
+  kpop: {
+    label: 'K-POP 댄스', en: 'Korean K-pop dance-pop', bpm: 118,
+    instruments: ['punchy synth lead', 'electronic drums', 'synth bass', 'brass stabs'],
+    vocals: ['powerful female vocal', 'layered group vocals'],
+    moods: ['energetic', 'confident'],
+    tail: 'catchy chorus hook, tight group harmony, clear Korean pronunciation',
+    prompt: 'Korean K-pop dance-pop, powerful female vocal with layered group vocals, punchy synth lead, electronic drums, synth bass, brass stabs, energetic and confident, 118 BPM, catchy chorus hook'
+  },
+  indie: {
+    label: '인디 팝·밴드', en: 'Korean indie pop band', bpm: 96,
+    instruments: ['jangle guitar', 'bass guitar', 'live drums', 'vintage organ'],
+    vocals: ['soft male vocal', 'female harmony'],
+    moods: ['warm', 'nostalgic'],
+    tail: 'lo-fi room sound, honest storytelling tone',
+    prompt: 'Korean indie pop band, soft male vocal with female harmony, jangle guitar, bass guitar, live drums, vintage organ, warm and nostalgic, 96 BPM, lo-fi room sound'
+  },
+  rnb: {
+    label: 'R&B·소울', en: 'Korean R&B soul', bpm: 84,
+    instruments: ['electric piano', 'finger snaps', 'sub bass', 'electric guitar'],
+    vocals: ['smooth female vocal', 'soft male vocal'],
+    moods: ['groovy', 'emotional'],
+    tail: 'laid-back groove, smooth vocal runs, clear Korean pronunciation',
+    prompt: 'Korean R&B soul, smooth female vocal with soft male vocal, electric piano, finger snaps, sub bass, electric guitar, groovy and emotional, 84 BPM, laid-back groove'
+  },
+  hiphop: {
+    label: '감성 힙합', en: 'Korean melodic hip-hop', bpm: 90,
+    instruments: ['boom bap drums', 'lo-fi piano loop', 'warm bass', 'vinyl crackle'],
+    vocals: ['melodic rap vocal', 'soft female hook'],
+    moods: ['introspective', 'warm'],
+    tail: 'laid-back rap flow, emotional hook, clear Korean pronunciation',
+    prompt: 'Korean melodic hip-hop, melodic rap vocal with soft female hook, boom bap drums, lo-fi piano loop, warm bass, vinyl crackle, introspective and warm, 90 BPM, laid-back rap flow'
+  },
+  rock: {
+    label: '청량 모던 록', en: 'Korean modern pop rock', bpm: 138,
+    instruments: ['distorted electric guitar', 'driving bass', 'live drums'],
+    vocals: ['passionate male vocal', 'gang vocals'],
+    moods: ['youthful', 'uplifting'],
+    tail: 'anthemic chorus, singalong hook',
+    prompt: 'Korean modern pop rock, passionate male vocal with gang vocals, distorted electric guitar, driving bass, live drums, youthful and uplifting, 138 BPM, anthemic chorus, singalong hook'
+  },
+  jazz: {
+    label: '재즈·보사노바', en: 'acoustic jazz and bossa nova', bpm: 92,
+    instruments: ['upright bass', 'brushed drums', 'acoustic guitar', 'vibraphone', 'saxophone'],
+    vocals: ['soft female vocal'],
+    moods: ['warm', 'sophisticated'],
+    tail: 'gentle bossa nova groove, swing feel',
+    prompt: 'acoustic jazz and bossa nova, soft female vocal, upright bass, brushed drums, acoustic guitar, vibraphone, saxophone, warm and sophisticated, 92 BPM, gentle bossa nova groove'
+  },
+  trot: {
+    label: '신나는 트로트', en: 'upbeat Korean trot', bpm: 124,
+    instruments: ['brass section', 'electric guitar', 'drum machine'],
+    vocals: ['vibrato male vocal'],
+    moods: ['upbeat', 'cheerful'],
+    tail: 'trot rhythm with brass hits, playful vibrato',
+    prompt: 'upbeat Korean trot, vibrato male vocal, brass section, electric guitar, drum machine, upbeat and cheerful, 124 BPM, trot rhythm with brass hits'
+  },
+  synthwave: {
+    label: '신스웨이브·일렉트로', en: 'retro synthwave electronic', bpm: 108,
+    instruments: ['analog synth', 'synth bass', 'gated drums', 'arpeggio synth'],
+    vocals: ['ethereal female vocal'],
+    moods: ['retro', 'dreamy'],
+    tail: '80s neon night drive, wide analog synths',
+    prompt: 'retro synthwave electronic, ethereal female vocal, analog synth, synth bass, gated drums, arpeggio synth, retro and dreamy, 108 BPM, 80s neon night drive'
+  },
+  cinematic: {
+    label: '영화 OST·오케스트라', en: 'cinematic orchestral score', bpm: 76,
+    instruments: ['orchestra', 'soft strings', 'timpani', 'piano', 'french horn'],
+    vocals: ['no vocals (instrumental)'],
+    moods: ['epic', 'tender'],
+    tail: 'swelling strings, cinematic build',
+    prompt: 'cinematic orchestral score, instrumental no vocals, full orchestra, soft strings, timpani, piano, french horn, epic and tender, 76 BPM, swelling cinematic build'
+  },
+  meditation: {
+    label: '수면·명상 연주곡', en: 'deep sleep ambient meditation', bpm: 62,
+    instruments: ['ambient pad', 'singing bowl', 'piano', 'gentle rain'],
+    vocals: ['no vocals (instrumental)'],
+    moods: ['calm', 'peaceful', 'dreamy'],
+    tail: 'slow breathing pace, soft drone, no drums',
+    prompt: 'deep sleep ambient meditation, instrumental no vocals, ambient pad, singing bowl, piano, gentle rain, calm and peaceful, 62 BPM, slow breathing pace'
   }
 };
+/* 테마 → 수노 프리셋 대응 (새 곡을 만들면 이 프리셋으로 시작) */
+const THEME_PRESET = {
+  '생활습관': 'toddler', '학습': 'learn', '율동': 'dance', '자연·동물': 'nature', '자장가': 'lullaby',
+  'K-POP': 'kpop', '발라드': 'ballad', 'R&B·소울': 'rnb', '감성 힙합': 'hiphop', '모던 록': 'rock',
+  '인디 밴드': 'indie', '포크': 'folk', '시티팝': 'citypop', '트로트': 'trot', '일렉트로닉': 'synthwave',
+  '카페 BGM': 'lofi', '재즈·보사노바': 'jazz', '영화 OST': 'cinematic', '명상·수면': 'meditation', '묵상·CCM': 'ccm'
+};
+/* 프리셋 그리드 순서 = 테마 순서 (매핑에 없는 프리셋은 뒤에 붙는다) */
+const PRESET_ORDER = THEMES.map(t => THEME_PRESET[t.name]).filter(k => PRESETS[k])
+  .concat(Object.keys(PRESETS).filter(k => THEMES.every(t => THEME_PRESET[t.name] !== k)));
+function presetForTheme(theme) {
+  return THEME_PRESET[theme] && PRESETS[THEME_PRESET[theme]] ? THEME_PRESET[theme] : 'toddler';
+}
+function isKidsTheme(theme) {
+  const t = THEMES.find(x => x.name === theme);
+  return !!(t && t.kids);
+}
 const INST = [
   ['marimba','마림바'], ['glockenspiel','글로켄슈필'], ['toy piano','장난감 피아노'],
-  ['bouncy tuba bass','통통 튀는 튜바 베이스'], ['hand claps','손뼉'], ['cartoon sfx','만화 효과음'],
   ['xylophone','실로폰'], ['ukulele','우쿨렐레'], ['piano','피아노'],
-  ['electric piano','일렉트릭 피아노'], ['acoustic guitar','어쿠스틱 기타'], ['fingerstyle guitar','핑거스타일 기타'],
-  ['funk guitar','펑크 기타'], ['synth bass','신스 베이스'], ['saxophone','색소폰'],
-  ['harmonica','하모니카'], ['flute','플루트'], ['soft strings','부드러운 현악'],
-  ['ambient pad','앰비언트 패드'], ['light drums','가벼운 드럼'], ['brushed drums','부러시 드럼'],
-  ['vinyl crackle','바이닐 잡음'], ['orchestra','오케스트라']
+  ['electric piano','일렉트릭 피아노'], ['vintage organ','빈티지 오르간'],
+  ['analog synth','아날로그 신스'], ['arpeggio synth','아르페지오 신스'], ['punchy synth lead','강한 신스 리드'],
+  ['acoustic guitar','어쿠스틱 기타'], ['fingerstyle guitar','핑거스타일 기타'],
+  ['jangle guitar','쟁글 기타'], ['electric guitar','일렉 기타'], ['funk guitar','펑크 기타'],
+  ['distorted electric guitar','디스토션 기타'],
+  ['bass guitar','베이스 기타'], ['bouncy tuba bass','통통 튀는 튜바 베이스'], ['synth bass','신스 베이스'],
+  ['sub bass','서브 베이스'], ['warm bass','따뜻한 베이스'], ['driving bass','달리는 베이스'], ['upright bass','업라이트 베이스'],
+  ['live drums','라이브 드럼'], ['brushed drums','부러시 드럼'], ['light drums','가벼운 드럼'],
+  ['electronic drums','전자 드럼'], ['gated drums','게이트 드럼'], ['boom bap drums','붐뱁 드럼'], ['drum machine','드럼 머신'],
+  ['hand claps','손뼉'], ['finger snaps','손가락 튕기기'], ['cartoon sfx','만화 효과음'],
+  ['vinyl crackle','바이닐 잡음'], ['gentle rain','잔잔한 빗소리'],
+  ['soft strings','부드러운 현악'], ['orchestra','오케스트라'], ['timpani','팀파니'], ['singing bowl','싱잉볼'],
+  ['brass section','브라스 섹션'], ['brass stabs','브라스 스탭'], ['saxophone','색소폰'], ['french horn','프렌치 호른'],
+  ['flute','플루트'], ['harmonica','하모니카'], ['vibraphone','비브라폰'], ['ambient pad','앰비언트 패드'],
+  ['lo-fi piano loop','로파이 피아노 루프']
 ];
 const VOC = [
   ['cute childlike vocal','귀여운 아이 목소리'], ['kids choir','아이 합창'], ['warm female vocal','따뜻한 여성 보컬'],
-  ['smooth female vocal','부드러운 여성 보컬'], ['warm male vocal','따뜻한 남성 보컬'], ['gentle male vocal','차분한 남성 보컬'],
-  ['soft male vocal','나른한 남성 보컬'], ['adult & kid duet','어른+아이 듀엣'], ['humming','허밍'],
-  ['no vocals (instrumental)','연주곡(보컬 없음)']
+  ['smooth female vocal','부드러운 여성 보컬'], ['soft female vocal','나른한 여성 보컬'], ['powerful female vocal','힘 있는 여성 보컬'],
+  ['ethereal female vocal','몽환적 여성 보컬'],
+  ['warm male vocal','따뜻한 남성 보컬'], ['gentle male vocal','차분한 남성 보컬'], ['soft male vocal','나른한 남성 보컬'],
+  ['passionate male vocal','열정적인 남성 보컬'], ['vibrato male vocal','비브라토 남성 보컬'],
+  ['melodic rap vocal','멜로딕 랩'], ['female harmony','여성 화음'], ['layered group vocals','겹친 단체 보컬'],
+  ['gang vocals','다 같이 외치는 함성'], ['soft female hook','부드러운 여성 훅'],
+  ['adult & kid duet','어른+아이 듀엣'], ['humming','허밍'], ['no vocals (instrumental)','연주곡(보컬 없음)']
 ];
 const MOOD = [
-  ['bright','밝은'], ['cute','귀여운'], ['cozy','포근한'], ['energetic','신나는'],
-  ['dreamy','몽환적'], ['warm','따뜻한'], ['playful','장난스러운'],
-  ['emotional','감성적인'], ['tender','다정한'], ['calm','차분한'],
-  ['peaceful','평화로운'], ['reverent','경건한'], ['retro','레트로']
+  ['bright','밝은'], ['cute','귀여운'], ['cozy','포근한'], ['energetic','신나는'], ['upbeat','흥겨운'],
+  ['cheerful','명랑한'], ['confident','자신감 있는'], ['playful','장난스러운'], ['youthful','청량한'], ['uplifting','들뜨는'],
+  ['dreamy','몽환적'], ['warm','따뜻한'], ['emotional','감성적인'], ['tender','다정한'], ['nostalgic','그리운'],
+  ['introspective','사색적인'], ['groovy','그루비한'], ['calm','차분한'], ['peaceful','평화로운'], ['reverent','경건한'],
+  ['sophisticated','세련된'], ['retro','레트로'], ['epic','웅장한']
 ];
 
 /* ---------- Flow 화풍 / 장면 칩 ---------- */
@@ -1129,7 +1253,7 @@ function normalizeSong(raw) {
   const stage = Math.max(0, Math.min(3, Number(raw.stage) || 0));
   const theme = THEMES.some(t => t.name === raw.theme) ? raw.theme : '생활습관';
   const st = raw.style || {};
-  const preset = PRESETS[st.preset] ? st.preset : 'toddler';
+  const preset = PRESETS[st.preset] ? st.preset : presetForTheme(theme);
   const vd = raw.video || {};
   const yt = raw.youtube || {};
   const ck = raw.checks || {};
@@ -1237,12 +1361,13 @@ function seedSampleScenes(song) {
 }
 function makeSong(title, theme) {
   const now = Date.now();
-  const p = PRESETS.toddler;
+  const key = presetForTheme(theme);
+  const p = PRESETS[key];
   return {
     id: uid(), title: String(title || '새 곡').trim().slice(0, 60) || '새 곡', theme, stage: 0, requestNote: '', lyrics: '',
-    style: { preset: 'toddler', instruments: p.instruments.slice(), vocals: p.vocals.slice(), moods: p.moods.slice(), bpm: p.bpm },
+    style: { preset: key, instruments: p.instruments.slice(), vocals: p.vocals.slice(), moods: p.moods.slice(), bpm: p.bpm },
     video: { ratio: '16:9', art: 'clay', character: '', scene: '', motion: '', loop: true,
-      scenes: SCENE_SETS[5].map((label, i) => ({ label: label, motion: '', shot: '', koDesc: SCENE_BEATS.bright[SCENE_LABELS[i]] ? SCENE_BEATS.bright[SCENE_LABELS[i]].ko : '' })), prompt: '', prompts: [] },
+      scenes: SCENE_SETS[5].map((label, i) => ({ label: label, motion: '', shot: '', koDesc: (sceneBeat({ theme: theme }, { label: label }, i) || {}).ko || '' })), prompt: '', prompts: [] },
     youtube: { title: '', desc: '', tags: '' },
     checks: { paid: false, unlisted: false, kids: false, publish: false },
     previewUrl: '',
@@ -2377,7 +2502,7 @@ function renderStyleChips() {
   const s = cur();
   if (!s) return;
   const st = s.style;
-  $('#preset-grid').innerHTML = Object.keys(PRESETS).map(k => {
+  $('#preset-grid').innerHTML = PRESET_ORDER.map(k => {
     const p = PRESETS[k];
     return '<button class="preset' + (st.preset === k ? ' on' : '') + '" data-preset="' + k + '"><b>' + esc(p.label) + '</b><span>' + esc(p.en) + '</span></button>';
   }).join('');
@@ -2490,7 +2615,7 @@ const SCENE_BEATS = {
 };
 const SCENE_BEAT_ORDER = ['영상', '도입', '1절', '후렴', '브리지', '엔딩'];
 function sceneFlavor(s) {
-  return /자장가|발라드|묵상|카페/.test(String((s && s.theme) || '')) ? 'calm' : 'bright';
+  return /자장가|발라드|묵상|CCM|카페|R&B|재즈|OST|명상|수면/.test(String((s && s.theme) || '')) ? 'calm' : 'bright';
 }
 function sceneBeat(s, sc, i) {
   const table = SCENE_BEATS[sceneFlavor(s)] || SCENE_BEATS.bright;
@@ -2907,8 +3032,9 @@ function draftYouTube() {
   const s = cur();
   if (!s) return;
   const th = THEMES.find(t => t.name === s.theme) || THEMES[0];
-  const title = s.title + ' | ' + s.theme + ' 동요';
-  const tags = '#동요 #아기동요 #유아동요 #' + th.tag + ' #SunoAI';
+  const kids = isKidsTheme(s.theme);
+  const title = s.title + ' | ' + s.theme + (kids ? ' 동요' : '');
+  const tags = (kids ? '#동요 #아기동요 #유아동요 #' : '#한국어노래 #') + th.tag + ' #SunoAI';
   const chorus = chorusOf(s.lyrics);
   const lines = ['🎵 ' + s.title, th.desc];
   if (chorus) { lines.push('', '[가사]', chorus); }
@@ -3145,7 +3271,7 @@ function wire() {
   });
   $('#d-title').addEventListener('blur', function (e) {
     const s = cur(); if (!s) return;
-    if (!e.target.value.trim()) { e.target.value = '제목 없는 동요'; s.title = e.target.value; save(); }
+    if (!e.target.value.trim()) { e.target.value = '제목 없는 곡'; s.title = e.target.value; save(); }
     else if (e.target.value !== s.title) { s.title = e.target.value; save(); }
   });
   $('#d-theme').addEventListener('change', function (e) {
