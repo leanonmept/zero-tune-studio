@@ -2650,11 +2650,12 @@ function updateEnHints() {
     const raw = s.video[pair[0]] || '';
     const el = $(pair[1]);
     const m = toEnglish(raw);
+    const en = safeSubject(m.text);
     if (!raw.trim()) { el.textContent = ''; return; }
     if (m.dropped) {
-      el.textContent = m.changed ? '영어로: ' + m.text + ' · 한글 일부는 빠져요' : '영어로 쓰면 Flow가 더 정확하게 알아들어요';
-    } else if (m.changed) {
-      el.textContent = '영어로: ' + m.text;
+      el.textContent = m.changed ? '영어로: ' + en + ' · 한글 일부는 빠져요' : '영어로 쓰면 Flow가 더 정확하게 알아들어요';
+    } else if (m.changed || en !== m.text) {
+      el.textContent = '영어로: ' + en;
     } else {
       el.textContent = '';
     }
