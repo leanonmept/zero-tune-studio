@@ -17,7 +17,7 @@
 |---|---|
 | `index.html` | 앱 전체 (화면·스타일·로직 포함, 단일 파일) |
 | `manifest.json` | PWA 매니페스트 (홈 화면 추가용) |
-| `sw.js` | 서비스 워커 — 오프라인 캐시 (`zero-tune-studio-v5`) |
+| `sw.js` | 서비스 워커 — 오프라인 캐시 (`zero-tune-studio-v6`) |
 | `icon-192.png` / `icon-512.png` | 앱 아이콘 |
 | `apple-touch-icon.png` | iOS 홈 화면 아이콘 |
 
@@ -43,8 +43,12 @@
 - **카드**: 장르 · **상태 배지 1개** · 제목 · **요청 메모 한 줄**(없으면 가사 첫 줄) · 수정 시각 · **액션 1개**.
   - 액션은 상태에 따라 하나만 나옵니다: `🤖 곡 만들어줘` → `🎧 듣고 고르기` → `🎬 영상 요청` → `🎬 영상 보기`.
 - **왼쪽 스와이프 삭제**: 카드를 왼쪽으로 밀면 빨간 `🗑 삭제`가 나오고, 지우면 5초짜리 **실행 취소** 토스트가 뜹니다.
-  삭제는 tombstone(`meta.deleted`)으로 서버에서도 지워지고 다른 기기에서도 되살아나지 않습니다.
+  지운 곡은 바로 사라지지 않고 **🗑 휴지통**으로 옮겨 클라우드(KV)에도 함께 동기화됩니다.
   세로로 밀면 그냥 스크롤(`touch-action: pan-y`), 스와이프 직후 클릭은 카드 열기로 이어지지 않습니다.
+- **🗑 휴지통**: `⚙ 설정` → `🗑 휴지통 (N)`을 누르면 지운 곡이 **제목·장르·삭제 시각**과 함께 열립니다.
+  각 곡에 **`복원`**(보드로 되살림) / **`영구 삭제`**, 상단에 **`휴지통 비우기`**가 있습니다.
+  영구 삭제나 비우기를 눌렀을 때만 tombstone(`meta.deleted`)이 기록되어 다른 기기에서도 되살아나지 않습니다.
+  휴지통은 최근 60곡까지 보관합니다(넘치면 오래된 것부터 버려짐).
 
 ### 곡 상세
 
@@ -106,6 +110,9 @@
 - 필드: `title` · `theme` · `stage(0~3)` · **`requestNote`(요청 메모)** · `lyrics` · `style` · `video` · `youtube` ·
   `checks` · `status(queued·generated·error)` · `sunoUrls[]` · **`selectedSunoIndex`(1번=0, 2번=1, 안 골랐으면 -1)** ·
   `flowStatus` · `flowUrls[]` · `createdAt/updatedAt`.
+- `meta`에는 `deleted`(영구 삭제 tombstone)와 **`trash`**(휴지통, `deletedAt`이 붙은 곡 객체 배열)가 있습니다.
+  동기화는 두 기기의 `trash`를 id별로 합친 뒤, 이미 복원됐거나(곡 `updatedAt` ≥ `deletedAt`) 영구 삭제된(tombstone ≥ `deletedAt`)
+  항목을 걷어 내고 다시 올립니다 — 한 기기에서 복원·영구 삭제한 결과가 다른 기기로도 그대로 이어집니다.
 - `video.scenes[]`는 `label` · `motion` · `shot` · **`koDesc`(한국어 한 줄 설명)** · `prompt`를 가집니다.
 - 기존 곡(요청 메모·선택 필드가 없던 곡)도 열리면 자동으로 기본값(`requestNote: ''`, `selectedSunoIndex: -1`)이 채워집니다.
 - 폰을 바꾸기 전에는 **⚙ → JSON 내보내기**로 백업하세요.
@@ -129,6 +136,13 @@
 1. `main` 브랜치에 푸시하면 GitHub Pages가 `https://leanonmept.github.io/zero-tune-studio/`로 배포합니다.
 2. iPhone Safari **공유 → 홈 화면에 추가**로 앱처럼 사용.
 3. `sw.js`의 `CACHE` 값을 올리면 다음 접속에서 새 버전으로 갈아입습니다.
+
+## 검증 (2026-12-02 🗑 휴지통 · 복원 · 영구 삭제)
+
+Playwright 390×844 라이브(`https://leanonmept.github.io/zero-tune-studio/`) + 로컬 API 스텁 —
+임시 곡 생성 → 스와이프 삭제 → 휴지통 목록(제목·장르·삭제 시각) → `복원`(보드로 복귀) → 다시 삭제 후 `영구 삭제`·`휴지통 비우기`(tombstone 기록),
+삭제만으로는 tombstone이 생기지 않고 휴지통이 KV로 동기화됨(400 응답 body에 `meta.trash`)을 확인했습니다.
+스크린샷: `downloads/suno-studio-verify/trash_modal.png` (라이브) · `trash_modal_local.png` / `trash_empty_local.png` (스텁).
 
 ## 검증 (2026-12-02 단계별 자동 펼침·장면 구도 개선)
 

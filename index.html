@@ -371,6 +371,27 @@ input[type=range]{flex:1 1 auto;accent-color:var(--ink);height:4px}
 .sheet-row span{display:block;font-size:10.5px;color:var(--ink3);margin-top:2px}
 .sheet-row button{flex:0 0 auto;height:32px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:#fff;font-size:11px;font-weight:800}
 .data-line{font-size:10.5px;color:var(--ink4);margin-top:14px;line-height:1.5}
+
+/* ---------- 🗑 휴지통 ---------- */
+.trash-n{font-weight:800;color:var(--ink3);font-size:11px;margin-left:1px}
+#sheet-trash{max-height:80vh}
+.trash-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.trash-head h3{margin-bottom:0}
+.trash-clear{flex:0 0 auto;height:30px;padding:0 11px;border-radius:9px;border:1px solid var(--bad-line);background:var(--bad-soft);color:var(--bad);font-size:11px;font-weight:800}
+.trash-clear:disabled{opacity:.45;border-color:var(--line);background:#fff;color:var(--ink4)}
+.trash-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line2)}
+.trash-item:last-child{border-bottom:0}
+.trash-info{min-width:0}
+.trash-info b{display:block;font-size:12.5px;font-weight:800;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trash-info span{display:block;font-size:10.5px;color:var(--ink3);margin-top:2px}
+.trash-acts{flex:0 0 auto;display:flex;gap:6px}
+.trash-acts button{height:30px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:#fff;font-size:11px;font-weight:800;letter-spacing:-.2px}
+.trash-acts .trash-restore{border-color:var(--accent-line);background:var(--accent-soft);color:var(--accent)}
+.trash-acts .trash-purge{color:var(--bad);border-color:var(--bad-line)}
+.trash-empty-box{text-align:center;padding:26px 8px 18px}
+.trash-empty-box span{display:block;font-size:24px;margin-bottom:8px}
+.trash-empty-box b{display:block;font-size:12.5px;font-weight:800}
+.trash-empty-box p{font-size:10.5px;color:var(--ink3);margin-top:4px}
 .dlbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:13px 0;border-bottom:1px solid var(--line2)}
 .dl-title{flex:0 0 auto;font-size:10.5px;font-weight:700;color:var(--ink3)}
 .dl-stepper{flex:0 0 auto;display:flex;align-items:center;gap:2px;height:28px;padding:0 3px;border-radius:8px;background:#fff;border:1px solid var(--line)}
@@ -659,6 +680,10 @@ input[type=range]{flex:1 1 auto;accent-color:var(--ink);height:4px}
     </div>
 
     <div class="sheet-row">
+      <div><b>🗑️ 휴지통 <span class="trash-n" id="trash-n"></span></b><span>지운 곡을 되살리거나 완전히 지워요</span></div>
+      <button id="btn-trash">열기</button>
+    </div>
+    <div class="sheet-row">
       <div><b>JSON 내보내기</b><span>모든 곡을 파일로 저장</span></div>
       <button id="btn-export">내보내기</button>
     </div>
@@ -688,7 +713,21 @@ input[type=range]{flex:1 1 auto;accent-color:var(--ink);height:4px}
     <p class="hint" id="menu-sub"></p>
     <div class="sheet-row"><div><b>제목 수정</b><span>위 제목을 바로 고칠 수 있어요</span></div><button id="btn-rename">✏️</button></div>
     <div class="sheet-row"><div><b>이 곡 복제</b><span>같은 설정으로 새 곡을 만들어요</span></div><button id="btn-duplicate">📄</button></div>
-    <div class="sheet-row"><div><b>이 곡 삭제</b><span>되돌릴 수 없어요</span></div><button id="btn-delete" style="color:#B91C1C;border-color:#FAD5D5">🗑</button></div>
+    <div class="sheet-row"><div><b>이 곡 삭제</b><span>휴지통으로 보내요 · 나중에 복원할 수 있어요</span></div><button id="btn-delete" style="color:#B91C1C;border-color:#FAD5D5">🗑</button></div>
+    <div class="sheet-actions">
+      <button class="btn-ghost" data-close>닫기</button>
+    </div>
+  </div>
+
+  <!-- ================= 🗑 휴지통 ================= -->
+  <div class="sheet" id="sheet-trash" role="dialog" aria-modal="true" aria-labelledby="trash-h">
+    <div class="grab"></div>
+    <div class="trash-head">
+      <h3 id="trash-h">🗑️ 휴지통 <span class="trash-n" id="trash-h-n"></span></h3>
+      <button type="button" class="trash-clear" id="btn-trash-empty">휴지통 비우기</button>
+    </div>
+    <p class="hint">지운 곡은 여기 잠시 보관돼요 · 복원하면 보드로 돌아가요</p>
+    <div class="trash-list" id="trash-list"></div>
     <div class="sheet-actions">
       <button class="btn-ghost" data-close>닫기</button>
     </div>
@@ -1208,6 +1247,7 @@ function load() {
 }
 
 /* ---------- 이번 달 다운로드 카운터 ---------- */
+const TRASH_MAX = 60; /* 휴지통에 보관하는 최대 곡 수 */
 function currentMonth() {
   const d = new Date();
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
@@ -1222,11 +1262,28 @@ function normalizeMeta(raw) {
   const ids = Object.keys(del).sort(function (a, b) { return (Number(del[b]) || 0) - (Number(del[a]) || 0); }).slice(0, 60);
   const deleted = {};
   ids.forEach(function (k) { const v = Number(del[k]) || 0; if (v) deleted[k] = v; });
+  /* 휴지통: 지운 곡을 deletedAt과 함께 보관한다 (같은 id는 가장 최근 것만, 최대 60곡) */
+  const rawTrash = Array.isArray(m.trash) ? m.trash : [];
+  const trashById = {};
+  rawTrash.forEach(function (t) {
+    if (!t || typeof t !== 'object' || !t.id) return;
+    const dt = Number(t.deletedAt) || 0;
+    if (!dt) return;
+    if (trashById[t.id] && trashById[t.id].deletedAt >= dt) return;
+    const song = normalizeSong(t);
+    if (!song) return;
+    song.deletedAt = dt;
+    trashById[t.id] = song;
+  });
+  const trash = Object.keys(trashById).map(function (k) { return trashById[k]; })
+    .sort(function (a, b) { return b.deletedAt - a.deletedAt; })
+    .slice(0, TRASH_MAX);
   return {
     plan: m.plan === 'premier' ? 'premier' : 'pro',
     dlMonth: dlMonth,
     dlCount: dlCount,
     deleted: deleted,
+    trash: trash,
     updatedAt: Number(m.updatedAt) || 0
   };
 }
@@ -1239,6 +1296,132 @@ function addTombstone(id) {
   const keys = Object.keys(DB.meta.deleted).sort(function (a, b) { return (DB.meta.deleted[b] || 0) - (DB.meta.deleted[a] || 0); });
   keys.slice(60).forEach(function (k) { delete DB.meta.deleted[k]; });
   touchMeta();
+}
+
+/* ---------- 🗑 휴지통 (지운 곡 보관 · 복원 · 영구 삭제) ---------- */
+function trashList() {
+  if (!Array.isArray(DB.meta.trash)) DB.meta.trash = [];
+  return DB.meta.trash;
+}
+function trashCount() { return trashList().length; }
+function trashMap(list) {
+  const m = {};
+  (Array.isArray(list) ? list : []).forEach(function (t) {
+    if (!t || !t.id) return;
+    m[t.id] = Math.max(m[t.id] || 0, Number(t.deletedAt) || 0);
+  });
+  return m;
+}
+/* 곡이 복원됐거나 영구 삭제된 휴지통 항목을 떼어 낸다 */
+function pruneTrash(list, songs, deleted) {
+  const live = {};
+  (songs || []).forEach(function (s) { if (s && s.id) live[s.id] = Math.max(live[s.id] || 0, Number(s.updatedAt) || 0); });
+  const del = deleted || {};
+  const pick = {};
+  (Array.isArray(list) ? list : []).forEach(function (t) {
+    if (!t || !t.id) return;
+    const dt = Number(t.deletedAt) || 0;
+    if (!dt) return;
+    if ((live[t.id] || 0) >= dt) return;
+    if ((Number(del[t.id]) || 0) >= dt) return;
+    if (pick[t.id] && pick[t.id].deletedAt >= dt) return;
+    pick[t.id] = t;
+  });
+  return Object.keys(pick).map(function (k) { return pick[k]; })
+    .sort(function (a, b) { return b.deletedAt - a.deletedAt; })
+    .slice(0, TRASH_MAX);
+}
+function addToTrash(song) {
+  if (!song || !song.id) return;
+  const snap = clone(song);
+  snap.deletedAt = Date.now();
+  const list = trashList().filter(function (t) { return t.id !== snap.id; });
+  list.unshift(snap);
+  DB.meta.trash = list.slice(0, TRASH_MAX);
+  touchMeta();
+}
+function removeFromTrash(id) {
+  DB.meta.trash = trashList().filter(function (t) { return t.id !== id; });
+  touchMeta();
+}
+function trashWhen(ts) {
+  const d = new Date(Number(ts) || 0);
+  if (isNaN(d.getTime())) return '';
+  const h = d.getHours();
+  const hh = h % 12 === 0 ? 12 : h % 12;
+  return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + (h < 12 ? '오전 ' : '오후 ') + hh + ':' + String(d.getMinutes()).padStart(2, '0');
+}
+function trashRowHTML(t) {
+  return '<article class="trash-item" data-trash="' + esc(t.id) + '">' +
+    '<div class="trash-info"><b>' + esc(t.title) + '</b>' +
+    '<span>' + esc(t.theme || '장르 없음') + ' · ' + esc(trashWhen(t.deletedAt)) + ' 삭제</span></div>' +
+    '<div class="trash-acts">' +
+    '<button type="button" class="trash-restore" data-restore="' + esc(t.id) + '" aria-label="' + esc(t.title) + ' 복원">복원</button>' +
+    '<button type="button" class="trash-purge" data-purge="' + esc(t.id) + '" aria-label="' + esc(t.title) + ' 영구 삭제">영구 삭제</button>' +
+    '</div></article>';
+}
+function renderTrash() {
+  const n = trashCount();
+  const label = n ? '(' + n + ')' : '';
+  const badge = $('#trash-n');
+  if (badge) badge.textContent = label;
+  const head = $('#trash-h-n');
+  if (head) head.textContent = label;
+  const clear = $('#btn-trash-empty');
+  if (clear) clear.disabled = !n;
+  const list = $('#trash-list');
+  if (!list) return;
+  if (!n) {
+    list.innerHTML = '<div class="trash-empty-box"><span>🗑️</span><b>휴지통이 비어 있어요</b>' +
+      '<p>지운 곡은 여기 잠시 보관되고, 복원하거나 완전히 지울 수 있어요</p></div>';
+    return;
+  }
+  list.innerHTML = trashList().map(trashRowHTML).join('');
+}
+function restoreFromTrash(id) {
+  const list = trashList();
+  const item = list.find(function (t) { return t.id === id; });
+  if (!item) { toast('휴지통에서 찾지 못했어요'); return; }
+  const dt = Number(item.deletedAt) || 0;
+  DB.meta.trash = list.filter(function (t) { return t.id !== id; });
+  const song = clone(item);
+  delete song.deletedAt;
+  song.updatedAt = Math.max(Date.now(), dt + 1); /* 휴지통 기록보다 최신이어야 보드에 살아난다 */
+  if (DB.meta.deleted) delete DB.meta.deleted[id];
+  const exist = DB.songs.find(function (x) { return x.id === id; });
+  if (exist) exist.updatedAt = song.updatedAt;
+  else DB.songs.unshift(song);
+  touchMeta();
+  save(true);
+  renderBoard();
+  renderTrash();
+  queuePush(true);
+  toast('‘' + song.title + '’ 곡을 복원했어요');
+}
+function purgeFromTrash(id) {
+  const item = trashList().find(function (t) { return t.id === id; });
+  if (!item) return;
+  if (!window.confirm('‘' + item.title + '’ 곡을 완전히 지울까요? 되돌릴 수 없어요.')) return;
+  removeFromTrash(id);
+  addTombstone(id);
+  save(true);
+  renderBoard();
+  renderTrash();
+  queuePush(true);
+  toast('‘' + item.title + '’ 곡을 완전히 지웠어요');
+}
+function emptyTrash() {
+  const list = trashList().slice();
+  if (!list.length) { toast('휴지통이 비어 있어요'); return; }
+  if (!window.confirm('휴지통의 ' + list.length + '곡을 완전히 지울까요? 되돌릴 수 없어요.')) return;
+  list.forEach(function (t) { addTombstone(t.id); });
+  DB.meta.trash = [];
+  touchMeta();
+  save(true);
+  renderBoard();
+  renderTrash();
+  queuePush(true);
+  toast('휴지통을 비웠어요 · ' + list.length + '곡');
 }
 function renderDownloads() {
   const el = $('#dl-count');
@@ -1317,16 +1500,30 @@ function tombMerge(a, b) {
   });
   return out;
 }
-function mergeSongs(serverSongs, localSongs, deleted) {
+function mergeSongs(serverSongs, localSongs, deleted, trash) {
   const out = new Map();
+  const tr = trash || {};
   (localSongs || []).concat(serverSongs || []).forEach(function (s) {
     if (!s || !s.id) return;
     const up = Number(s.updatedAt) || 0;
     if ((Number(deleted[s.id]) || 0) >= up) return;
+    if ((Number(tr[s.id]) || 0) >= up) return; /* 휴지통에 있는 곡은 보드에서 뻐진다 */
     const prev = out.get(s.id);
     if (!prev || up >= (Number(prev.updatedAt) || 0)) out.set(s.id, s);
   });
   return Array.from(out.values());
+}
+function mergeTrash(a, b) {
+  const pick = {};
+  [a, b].forEach(function (list) {
+    (Array.isArray(list) ? list : []).forEach(function (t) {
+      if (!t || !t.id) return;
+      const dt = Number(t.deletedAt) || 0;
+      if (!dt) return;
+      if (!pick[t.id] || dt > (Number(pick[t.id].deletedAt) || 0)) pick[t.id] = t;
+    });
+  });
+  return Object.keys(pick).map(function (k) { return pick[k]; });
 }
 function mergeMeta(serverMeta, localMeta) {
   const s = serverMeta && typeof serverMeta === 'object' ? serverMeta : {};
@@ -1334,6 +1531,7 @@ function mergeMeta(serverMeta, localMeta) {
   const localNewer = (Number(l.updatedAt) || 0) > (Number(s.updatedAt) || 0);
   const m = normalizeMeta(localNewer ? l : s);
   m.deleted = tombMerge(s.deleted, l.deleted);
+  m.trash = mergeTrash(s.trash, l.trash);
   m.updatedAt = Math.max(Number(s.updatedAt) || 0, Number(l.updatedAt) || 0);
   return m;
 }
@@ -1347,14 +1545,17 @@ function songSig(arr) {
 }
 function metaSig(m) {
   const d = (m && m.deleted) || {};
+  const t = (m && Array.isArray(m.trash)) ? m.trash : [];
   return JSON.stringify([
     m && m.plan, m && m.dlMonth, Number(m && m.dlCount) || 0, Number(m && m.updatedAt) || 0,
-    Object.keys(d).sort().map(function (k) { return k + '=' + d[k]; }).join(',')
+    Object.keys(d).sort().map(function (k) { return k + '=' + d[k]; }).join(','),
+    t.map(function (x) { return x.id + '=' + (Number(x.deletedAt) || 0); }).sort().join('|')
   ]);
 }
 function refreshViews() {
   renderBoard();
   renderDownloads();
+  renderTrash();
   if ($('#view-detail').classList.contains('active')) {
     const s = cur();
     if (!s) { leaveDetailNow(); return; }
@@ -1378,14 +1579,19 @@ async function syncNow(reason) {
     const emptyServer = !serverSongs.length && !srv.updatedAt;
     if (emptyServer) {
       /* 서버가 비어 있으면 이 기기의 곡을 올린다 */
+      DB.meta = normalizeMeta(DB.meta);
+      DB.meta.trash = pruneTrash(DB.meta.trash, DB.songs, DB.meta.deleted);
       await apiFetch('/songs', { method: 'PUT', body: JSON.stringify({ songs: DB.songs, meta: DB.meta }) });
     } else {
       const deleted = tombMerge(serverMeta.deleted, DB.meta.deleted);
-      const merged = mergeSongs(serverSongs, DB.songs, deleted)
-        .map(normalizeSong).filter(Boolean)
-        .sort(function (a, b) { return b.createdAt - a.createdAt; });
       const meta = mergeMeta(serverMeta, DB.meta);
       meta.deleted = deleted;
+      /* 복원·영구 삭제된 휴지통 항목은 다른 기기에서 올라온 것이어도 걷어 낸다 */
+      meta.trash = pruneTrash(meta.trash, (serverSongs || []).concat(DB.songs), deleted);
+      const trashDel = trashMap(meta.trash);
+      const merged = mergeSongs(serverSongs, DB.songs, deleted, trashDel)
+        .map(normalizeSong).filter(Boolean)
+        .sort(function (a, b) { return b.createdAt - a.createdAt; });
       const changed = songSig(merged) !== songSig(serverSongs) || metaSig(meta) !== metaSig(normalizeMeta(serverMeta));
       DB.songs = merged;
       DB.meta = meta;
@@ -1713,18 +1919,21 @@ function deleteSongById(id) {
   if (idx < 0) return;
   const song = DB.songs[idx];
   DB.songs.splice(idx, 1);
-  addTombstone(id);
+  addToTrash(song); /* 바로 tombstone을 남기지 않고 휴지통에 보관 */
   save(true);
   renderBoard();
+  renderTrash();
   queuePush(true);
-  toastUndo('‘' + song.title + '’ 삭제했어요', '실행 취소', function () {
+  toastUndo('‘' + song.title + '’ 휴지통으로 보냈어요', '실행 취소', function () {
     if (DB.songs.some(function (x) { return x.id === id; })) return;
-    if (DB.meta.deleted) delete DB.meta.deleted[id];
-    song.updatedAt = Date.now(); /* tombstone보다 최신이어야 다시 살아난다 */
+    const item = trashList().find(function (t) { return t.id === id; });
+    const dt = item ? (Number(item.deletedAt) || 0) : 0;
+    removeFromTrash(id);
+    song.updatedAt = Math.max(Date.now(), dt + 1); /* 휴지통 기록보다 최신이어야 다시 살아난다 */
     DB.songs.splice(Math.min(idx, DB.songs.length), 0, song);
-    touchMeta();
     save(true);
     renderBoard();
+    renderTrash();
     queuePush(true);
     toast('삭제를 취소했어요');
   });
@@ -2690,6 +2899,7 @@ function importFile(file) {
       save();
       renderBoard();
       renderDownloads();
+      renderTrash();
       renderDataLine();
       closeSheets();
       toast(songs.length + '곡을 불러왔어요');
@@ -2764,7 +2974,17 @@ function wire() {
   });
 
   $('#btn-back').addEventListener('click', backToBoard);
-  $('#btn-settings').addEventListener('click', function () { renderDataLine(); openSheet('#sheet-settings'); });
+  $('#btn-settings').addEventListener('click', function () { renderDataLine(); renderTrash(); openSheet('#sheet-settings'); });
+
+  /* 🗑 휴지통 */
+  $('#btn-trash').addEventListener('click', function () { renderTrash(); openSheet('#sheet-trash'); });
+  $('#btn-trash-empty').addEventListener('click', emptyTrash);
+  $('#trash-list').addEventListener('click', function (e) {
+    const restore = e.target.closest('[data-restore]');
+    if (restore) { restoreFromTrash(restore.dataset.restore); return; }
+    const purge = e.target.closest('[data-purge]');
+    if (purge) { purgeFromTrash(purge.dataset.purge); }
+  });
   $('#backdrop').addEventListener('click', closeSheets);
   $$('[data-close]').forEach(b => b.addEventListener('click', closeSheets));
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheets(); });
@@ -3009,15 +3229,12 @@ function wire() {
   });
   $('#btn-delete').addEventListener('click', function () {
     const s = cur(); if (!s) return;
-    if (!window.confirm('“' + s.title + '” 곡을 지울까요? 되돌릴 수 없어요.')) return;
-    addTombstone(s.id);
-    DB.songs = DB.songs.filter(x => x.id !== s.id);
-    save(true);
-    queuePush(true);
+    if (!window.confirm('“' + s.title + '” 곡을 휴지통으로 보낼까요?\n휴지통에서 언제든 다시 살릴 수 있어요.')) return;
+    const id = s.id;
     closeSheets();
     ui.songId = null;
     leaveDetailNow();
-    toast('곡을 지웠어요');
+    deleteSongById(id);
   });
 
   /* 설정/백업 */
@@ -3083,6 +3300,7 @@ function init() {
   wire();
   renderBoard();
   renderDownloads();
+  renderTrash();
   wireSync();
   setSyncState(navigator.onLine === false ? 'offline' : 'syncing');
   if (navigator.onLine !== false) syncNow('boot');
