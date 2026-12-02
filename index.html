@@ -237,17 +237,24 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   color:var(--ok);font-size:12.5px;font-weight:800;text-decoration:none;display:flex;align-items:center;justify-content:center;
 }
 
-/* ---------- 접이식 상세 ---------- */
+/* ---------- 단계별 패널 (아코디언 → 한 단계만 표시) ---------- */
 .acc-list{padding:10px 18px calc(46px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
 .acc{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;scroll-margin-top:62px}
-.acc-head{width:100%;display:flex;align-items:center;gap:8px;padding:15px 14px;border:0;background:transparent;text-align:left}
+.acc[hidden]{display:none}
+.acc-head{width:100%;display:flex;align-items:center;gap:8px;padding:15px 14px;border:0;background:transparent;text-align:left;cursor:default}
 .acc-no{flex:0 0 auto;font-size:11.5px;font-weight:800;color:var(--ink4);min-width:14px}
 .acc-title{flex:0 0 auto;font-size:13px;font-weight:800;color:var(--ink);letter-spacing:-.3px}
 .acc-sum{flex:1 1 auto;min-width:0;text-align:right;font-size:10.5px;color:var(--ink4);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.acc-chev{flex:0 0 auto;font-size:13px;color:var(--ink4);transition:transform .18s ease}
-.acc.open .acc-chev{transform:rotate(90deg)}
+.acc-chev{display:none}
 .acc-body{display:none;padding:0 14px 16px}
 .acc.open .acc-body{display:block}
+
+/* 단계 맨 아래 이동 버튼 */
+.stage-next-wrap{padding:2px 18px calc(40px + env(safe-area-inset-bottom))}
+.stage-next{display:flex;align-items:center;justify-content:center;width:100%;height:46px;border-radius:13px;border:0;background:var(--ink);color:#fff;font-size:13px;font-weight:800;letter-spacing:-.3px}
+.stage-next:active{background:#000}
+.stage-next.ghost{border:1px solid var(--line);background:#fff;color:var(--ink2)}
+.ask-card[hidden],.track-box[hidden]{display:none}
 
 /* 접이식 안의 카드 → 구분선 블록으로 */
 .acc-body .card{background:transparent;border:0;border-top:1px solid var(--line2);border-radius:0;padding:14px 0 0;margin:0 0 16px;box-shadow:none}
@@ -392,6 +399,21 @@ input[type=range]{flex:1 1 auto;accent-color:var(--ink);height:4px}
 .trash-empty-box span{display:block;font-size:24px;margin-bottom:8px}
 .trash-empty-box b{display:block;font-size:12.5px;font-weight:800}
 .trash-empty-box p{font-size:10.5px;color:var(--ink3);margin-top:4px}
+
+/* ---------- 🎞️ 완성본 미리보기 ---------- */
+.preview-video{display:block;width:100%;aspect-ratio:16/9;border-radius:12px;background:#0B1020;margin-bottom:8px}
+.preview-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:46px;border-radius:12px;background:var(--ink);color:#fff;font-size:13px;font-weight:800;letter-spacing:-.3px;text-decoration:none}
+.preview-btn:active{background:#000}
+.preview-src{font-size:10.5px;color:var(--ink4);margin-top:6px;word-break:break-all;line-height:1.4}
+.preview-empty{font-size:11.5px;color:var(--ink3);background:var(--soft);border-radius:12px;padding:16px 12px;text-align:center;line-height:1.55}
+.preview-empty small{display:block;margin-top:5px;font-size:10.5px;color:var(--ink4)}
+.preview-acts{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
+.preview-open{font-size:10.5px;font-weight:800;color:var(--accent);text-decoration:none}
+.preview-clear{height:30px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:#fff;font-size:11px;font-weight:800;color:var(--ink3)}
+.preview-url-row{display:flex;gap:8px;margin-top:10px}
+.preview-url-row .field{margin-bottom:0;flex:1 1 auto;min-width:0}
+.preview-url-row button{flex:0 0 auto;height:42px;padding:0 14px;border-radius:11px;border:0;background:var(--soft);color:var(--ink2);font-size:12px;font-weight:800}
+.preview-url-row button:active{background:var(--accent-soft);color:var(--accent)}
 .dlbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:13px 0;border-bottom:1px solid var(--line2)}
 .dl-title{flex:0 0 auto;font-size:10.5px;font-weight:700;color:var(--ink3)}
 .dl-stepper{flex:0 0 auto;display:flex;align-items:center;gap:2px;height:28px;padding:0 3px;border-radius:8px;background:#fff;border:1px solid var(--line)}
@@ -494,7 +516,7 @@ input[type=range]{flex:1 1 auto;accent-color:var(--ink);height:4px}
 
       <section class="acc" data-panel="0">
         <button type="button" class="acc-head" data-acc="0" aria-expanded="false">
-          <span class="acc-no">①</span><span class="acc-title">가사</span>
+          <span class="acc-no">①</span><span class="acc-title">가사 직접 쓰기·수정</span>
           <span class="acc-sum" id="sum-0"></span><span class="acc-chev">›</span>
         </button>
         <div class="acc-body">
@@ -516,7 +538,7 @@ input[type=range]{flex:1 1 auto;accent-color:var(--ink);height:4px}
 
       <section class="acc" data-panel="1">
         <button type="button" class="acc-head" data-acc="1" aria-expanded="false">
-          <span class="acc-no">②</span><span class="acc-title">수노 스타일</span>
+          <span class="acc-no">②</span><span class="acc-title">수노 스타일 설정</span>
           <span class="acc-sum" id="sum-1"></span><span class="acc-chev">›</span>
         </button>
         <div class="acc-body">
@@ -620,6 +642,19 @@ input[type=range]{flex:1 1 auto;accent-color:var(--ink);height:4px}
         <div class="acc-body">
           <div class="card">
             <div class="row-between" style="margin-bottom:4px">
+              <h2 class="card-h" style="margin:0">🎞️ 업로드 전 완성본 미리보기</h2>
+              <span class="muted" id="preview-state" style="font-size:10.5px"></span>
+            </div>
+            <p class="hint">수노 음원과 Flow 영상을 합친 완성본을 올리기 전에 여기서 확인하세요.</p>
+            <div id="preview-body"></div>
+            <div class="preview-url-row">
+              <input id="preview-url" class="field" placeholder="합본 MP4 주소 또는 유튜브 미리보기 링크" autocomplete="off" inputmode="url" enterkeyhint="done">
+              <button type="button" id="btn-preview-save">저장</button>
+            </div>
+            <p class="foot-note">MP4는 앱에서 바로 재생되고, 유튜브 링크는 ‘▶ 완성본 미리보기’ 버튼으로 열립니다.</p>
+          </div>
+          <div class="card">
+            <div class="row-between" style="margin-bottom:4px">
               <h2 class="card-h" style="margin:0">저작권 안전 체크</h2>
               <span class="check-badge" id="check-badge">0 / 4</span>
             </div>
@@ -644,6 +679,8 @@ input[type=range]{flex:1 1 auto;accent-color:var(--ink);height:4px}
           </div>
         </div>
       </section>
+
+      <div class="stage-next-wrap" id="stage-next-wrap"></div>
 
     </div>
   </section>
@@ -1142,6 +1179,8 @@ function normalizeSong(raw) {
       tags: String(yt.tags == null ? '' : yt.tags)
     },
     checks: { paid: !!ck.paid, unlisted: !!ck.unlisted, kids: !!ck.kids, publish: !!ck.publish },
+    previewUrl: /^https?:\/\//i.test(String(raw.previewUrl == null ? '' : raw.previewUrl).trim())
+      ? String(raw.previewUrl).trim().slice(0, 500) : '',
     status: (autoSt === 'queued' || autoSt === 'generated' || autoSt === 'error') ? autoSt : '',
     sunoUrls: sunoUrls,
     selectedSunoIndex: selIndex,
@@ -1205,6 +1244,7 @@ function makeSong(title, theme) {
       scenes: SCENE_SETS[5].map((label, i) => ({ label: label, motion: '', shot: '', koDesc: SCENE_BEATS.bright[SCENE_LABELS[i]] ? SCENE_BEATS.bright[SCENE_LABELS[i]].ko : '' })), prompt: '', prompts: [] },
     youtube: { title: '', desc: '', tags: '' },
     checks: { paid: false, unlisted: false, kids: false, publish: false },
+    previewUrl: '',
     status: '', sunoUrls: [], selectedSunoIndex: -1, queuedAt: 0, generatedAt: '', error: '',
     flowStatus: '', flowUrls: [], flowQueuedAt: 0, flowGeneratedAt: '', flowError: '',
     createdAt: now, updatedAt: now
@@ -1565,6 +1605,8 @@ function refreshViews() {
     renderStagePicker();
     updateSummaries();
     renderFlowPanel();
+    renderPreview();
+    applyStagePanels(s.stage);
   }
 }
 async function syncNow(reason) {
@@ -2216,55 +2258,63 @@ function cancelFlow(id) {
   queuePush(true);
   toast('영상 요청을 취소했어요');
 }
-function openSection(n) {
-  const acc = document.querySelector('.acc[data-panel="' + n + '"]');
-  if (!acc) return;
-  const wasOpen = acc.classList.contains('open');
-  closeSections();
-  if (wasOpen) return;
-  setSectionOpen(n, true);
+/* ---------- 단계별 패널: 고른 단계의 내용만 단독 표시 ---------- */
+function stageSectionFor(stage) { return Math.max(0, Math.min(3, Number(stage) || 0)); }
+function applyStagePanels(stage) {
+  if (!$('#view-detail') || !$('#view-detail').classList.contains('active')) return;
+  const st = stageSectionFor(stage);
+  $$('#acc-list .acc').forEach(function (sec) {
+    const on = Number(sec.dataset.panel) === st;
+    sec.hidden = !on;
+    sec.classList.toggle('open', on);
+    const head = sec.querySelector('.acc-head');
+    if (head) head.setAttribute('aria-expanded', on ? 'true' : 'false');
+  });
+  const ask = $('.ask-card');
+  if (ask) ask.hidden = st > 1;              /* 요청 메모·다시 만들기는 ①·②에서만 */
+  const track = $('#track-box');
+  if (track && (st === 0 || st === 3)) track.hidden = true;
+  renderStageNext(st);
+  if (st === 0) requestAnimationFrame(autoGrowLyrics);
+  if (st === 3) requestAnimationFrame(autoGrowDesc);
 }
-function setSectionOpen(n, open) {
-  const acc = document.querySelector('.acc[data-panel="' + n + '"]');
-  if (!acc) return;
-  acc.classList.toggle('open', !!open);
-  const head = acc.querySelector('.acc-head');
-  if (head) head.setAttribute('aria-expanded', open ? 'true' : 'false');
-  if (!open) return;
-  if (n === 0) requestAnimationFrame(autoGrowLyrics);
-  if (n === 3) requestAnimationFrame(autoGrowDesc);
+function renderStageNext(st) {
+  const wrap = $('#stage-next-wrap');
+  if (!wrap) return;
+  if (!cur()) { wrap.innerHTML = ''; return; }
+  if (st >= 3) {
+    wrap.innerHTML = '<button type="button" class="stage-next ghost" data-goto-board="1">‹ 보드로 돌아가기</button>';
+    return;
+  }
+  wrap.innerHTML = '<button type="button" class="stage-next" data-next-stage="' + (st + 1) + '">다음 단계로 · ' +
+    esc(STAGES[st + 1].label) + ' →</button>';
 }
-/* 단계마다 그 단계에서 쓸 섹션을 자동으로 펼친다 (0 요청/기획 = 접이식 닫힘) */
-function stageSectionFor(stage) {
-  if (stage === 1) return 1;
-  if (stage === 2) return 2;
-  if (stage === 3) return 3;
-  return -1;
+/* 단계 탭·이동 버튼 공통 진입점 */
+function goStage(n, scroll) {
+  const s = cur();
+  if (!s) return false;
+  const st = stageSectionFor(n);
+  const changed = s.stage !== st;
+  if (changed) { s.stage = st; s.updatedAt = Date.now(); save(); }
+  renderStagePicker();
+  renderRequestBox();
+  renderTrackBox();
+  renderChecks();
+  updateSummaries();
+  applyStagePanels(st);
+  if (scroll !== false) {
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+  }
+  return changed;
 }
-function openStageSection(stage, scroll) {
-  const n = stageSectionFor(stage);
-  if (n < 0) { closeSections(); return; }
-  closeSections();
-  setSectionOpen(n, true);
-  if (!scroll) return;
-  const acc = document.querySelector('.acc[data-panel="' + n + '"]');
-  if (!acc) return;
-  setTimeout(function () {
-    try { acc.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { acc.scrollIntoView(); }
-  }, 70);
-}
-function openStageSectionInDetail(stage, scroll) {
+function openSection(n) { goStage(n, false); }
+function openStageSection(stage) { applyStagePanels(stage); }
+function openStageSectionInDetail(stage) {
   const detail = $('#view-detail');
   if (!detail || !detail.classList.contains('active')) return;
-  openStageSection(stage, scroll);
+  applyStagePanels(stage);
 }
-function closeSections() {
-  $$('.acc').forEach(function (a) {
-    a.classList.remove('open');
-    const head = a.querySelector('.acc-head');
-    if (head) head.setAttribute('aria-expanded', 'false');
-  });
-}
+function closeSections() { /* 단계별 패널에서는 쓰지 않음 */ }
 function setSum(id, text) {
   const el = $('#' + id);
   if (el) el.textContent = text;
@@ -2279,7 +2329,7 @@ function updateSummaries() {
   const scenes = (s.video.scenes || []).length || 1;
   const art = (ART[s.video.art] || ART.clay || {}).label || '';
   setSum('sum-2', 'Flow ' + scenes + '컷' + (art ? ' · ' + art : ''));
-  setSum('sum-3', '안전 체크 ' + optionalCount(s) + '/4');
+  setSum('sum-3', '안전 체크 ' + optionalCount(s) + '/4' + (s.previewUrl ? ' · 미리보기 ✓' : ''));
 }
 
 /* ---------- ① 가사 ---------- */
@@ -2746,6 +2796,7 @@ function renderChecks() {
   }).join('');
   $('#finish-wrap').innerHTML = (done === 4 && s.stage < 3)
     ? '<button class="finish-btn" data-finish="1">✅ 업로드 완료로 표시하기</button>' : '';
+  renderPreview();
 }
 function toggleCheck(key) {
   const s = cur();
@@ -2755,6 +2806,65 @@ function toggleCheck(key) {
   save();
   renderChecks();
   if (s.checks[key]) toast('체크했어요 · ' + optionalCount(s) + '/4');
+}
+
+/* ---------- 🎞️ 업로드 전 완성본 미리보기 ---------- */
+function previewKind(url) {
+  if (!url) return 'none';
+  return /\.(mp4|m4v|webm|mov)(\?|#|$)/i.test(url) ? 'video' : 'link';
+}
+function renderPreview() {
+  const s = cur();
+  if (!s) return;
+  const url = String(s.previewUrl || '').trim();
+  const body = $('#preview-body');
+  if (!body) return;
+  const input = $('#preview-url');
+  if (input && document.activeElement !== input) input.value = url;
+  const kind = previewKind(url);
+  const state = $('#preview-state');
+  if (state) state.textContent = kind === 'video' ? '🎬 MP4 준비됨' : kind === 'link' ? '▶ 링크 준비됨' : '아직 없음';
+  if (kind === 'video') {
+    body.innerHTML = '<video class="preview-video" controls playsinline preload="metadata" src="' + esc(url) + '"></video>' +
+      '<div class="preview-acts"><a class="preview-open" href="' + esc(url) + '" target="_blank" rel="noopener">↗ 새 창에서 열기</a>' +
+      '<button type="button" class="preview-clear" data-preview-clear="1">주소 지우기</button></div>';
+    return;
+  }
+  if (kind === 'link') {
+    body.innerHTML = '<a class="preview-btn" href="' + esc(url) + '" target="_blank" rel="noopener">▶ 완성본 미리보기</a>' +
+      '<p class="preview-src">' + esc(url) + '</p>' +
+      '<button type="button" class="preview-clear" data-preview-clear="1">주소 지우기</button>';
+    return;
+  }
+  const tracks = (s.sunoUrls || []).length;
+  const clips = (s.flowUrls || []).length;
+  body.innerHTML = '<p class="preview-empty">수노 트랙 + Flow 클립이 모이면 합본 미리보기가 여기에 올라옵니다' +
+    ((tracks || clips) ? '<small>지금 수노 트랙 ' + tracks + '개 · Flow 클립 ' + clips + '개가 모여 있어요</small>' : '') + '</p>';
+}
+function savePreviewUrl() {
+  const s = cur();
+  if (!s) return;
+  const raw = String($('#preview-url').value || '').trim();
+  if (raw && !/^https?:\/\/[^\s]+$/i.test(raw)) {
+    toast('http:// 또는 https://로 시작하는 주소를 넣어 주세요');
+    return;
+  }
+  s.previewUrl = raw.slice(0, 500);
+  s.updatedAt = Date.now();
+  save();
+  renderPreview();
+  updateSummaries();
+  toast(raw ? '완성본 미리보기 주소를 저장했어요' : '미리보기 주소를 지웠어요');
+}
+function clearPreviewUrl() {
+  const s = cur();
+  if (!s) return;
+  s.previewUrl = '';
+  s.updatedAt = Date.now();
+  save();
+  renderPreview();
+  updateSummaries();
+  toast('미리보기 주소를 지웠어요');
 }
 
 function autoGrowDesc() {
@@ -3039,7 +3149,7 @@ function wire() {
   detail.addEventListener('click', function (e) {
     const s = cur();
     if (!s) return;
-    const el = e.target.closest('[data-step],[data-stage],[data-tag],[data-preset],[data-inst],[data-voc],[data-mood],[data-bpm],[data-ratio],[data-art],[data-char],[data-scene],[data-motion],[data-check],[data-copy],[data-goto],[data-finish],[data-auto],[data-auto-cancel],[data-flow],[data-flow-cancel],[data-scene-count],[data-pick],[data-acc],[data-fill-scenes]');
+    const el = e.target.closest('[data-step],[data-stage],[data-tag],[data-preset],[data-inst],[data-voc],[data-mood],[data-bpm],[data-ratio],[data-art],[data-char],[data-scene],[data-motion],[data-check],[data-copy],[data-goto],[data-finish],[data-auto],[data-auto-cancel],[data-flow],[data-flow-cancel],[data-scene-count],[data-pick],[data-acc],[data-fill-scenes],[data-next-stage],[data-goto-board]');
     if (!el) return;
     const d = el.dataset;
     if (d.fillScenes) { fillSceneBeats(); return; }
@@ -3051,16 +3161,13 @@ function wire() {
     if (d.flow) { requestFlow(d.flow); return; }
     if (d.flowCancel) { cancelFlow(d.flowCancel); return; }
     if (d.step != null) { openSection(Number(d.step)); return; }
+    if (d.nextStage != null) { goStage(Number(d.nextStage)); return; }
+    if (d.gotoBoard) { backToBoard(); return; }
     if (d.stage != null) {
-      s.stage = Number(d.stage);
-      s.updatedAt = Date.now();
-      save();
-      renderStagePicker();
-      renderChecks();
-      updateSummaries();
-      renderTrackBox();
-      openStageSection(s.stage, true);
-      toast('‘' + STAGES[s.stage].label + '’ 단계로 옮겼어요');
+      const st = stageSectionFor(d.stage);
+      const changed = s.stage !== st;
+      goStage(st);
+      if (changed) toast('‘' + STAGES[st].label + '’ 단계로 이동했어요');
       return;
     }
     if (d.tag != null) { insertTag(d.tag); return; }
@@ -3184,6 +3291,15 @@ function wire() {
     s.updatedAt = Date.now();
     renderVideoPrompt();
     save();
+  });
+
+  /* 🎞️ 완성본 미리보기 */
+  $('#btn-preview-save').addEventListener('click', savePreviewUrl);
+  $('#preview-url').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); savePreviewUrl(); }
+  });
+  $('#preview-body').addEventListener('click', function (e) {
+    if (e.target.closest('[data-preview-clear]')) clearPreviewUrl();
   });
 
   /* 유튜브 */
