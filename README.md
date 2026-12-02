@@ -152,6 +152,16 @@
 2. iPhone Safari **공유 → 홈 화면에 추가**로 앱처럼 사용.
 3. `sw.js`의 `CACHE` 값을 올리면 다음 접속에서 새 버전으로 갈아입습니다.
 
+## 검증 (2026-12-02 저작권 안전 오리지널 캐릭터 규칙)
+
+Playwright 390×844 라이브(`https://leanonmept.github.io/zero-tune-studio/`) — 모든 장면 프롬프트에 `Original character design, non-copyrighted, no trademarked characters` 포함,
+`s-train`은 `A cute simple wooden toy train with no face`로 조합되고 `rainbow train track`·`smiling` 잔존 없음, `s-moon` 달님·수채화 화풍 그대로,
+안내 문구 노출 + `📋 전체 장면 복사` 클립보드에도 안전 문구 포함, 가로 넘침 0건, 콘솔 오류 0건, KV 쓰기 0건.
+검증 전/후 Cloudflare KV `songs`·`meta` 깊은 비교 동일(`s-train` 4컷·`s-moon` 5컷 유지).
+로컬 API 스텁 검증도 같은 항목 + 새 곡 기본값·`기차` 입력·1컷 프롬프트까지 PASS.
+스크립트: `work/zero-tune-studio-verify/live_copyright.py` · `work/zero-tune-studio-verify/copyright_test.py`.
+스크린샷: `downloads/suno-studio-verify/c2_art.png` · `c2_prompts.png` · `c2_prompts2.png` · `live_copyright_train.png` · `live_copyright_moon.png`.
+
 ## 검증 (2026-12-02 단계별 패널 · 완성본 미리보기 · 🗑 휴지통)
 
 Playwright 390×844 라이브(`https://leanonmept.github.io/zero-tune-studio/`) + 로컬 API 스텁 —
