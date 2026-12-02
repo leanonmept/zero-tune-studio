@@ -585,6 +585,10 @@ input[type=range]{accent-color:var(--accent)}
 #toast{background:#111827;border-radius:12px;font-size:12px;padding:10px 16px;box-shadow:0 10px 30px -14px rgba(17,24,39,.6)}
 .data-line{font-size:10.5px}
 .foot-note{font-size:10px}
+.btn-danger{border-color:#fecaca;background:#fff;color:#b91c1c}
+.menu-list button.danger{color:#b91c1c;border-color:#fecaca}
+.sheet-row button.acc{border-color:#c7cbf9;color:var(--accent-deep)}
+.empty button{border-radius:10px;font-size:12px}
 
 @media (prefers-reduced-motion:reduce){*{transition:none !important}}
 </style>
@@ -1356,7 +1360,7 @@ function renderDownloads() {
   plan.classList.toggle('premier', DB.meta.plan === 'premier');
   const fill = $('#dl-fill');
   fill.style.width = Math.min(100, Math.round(n / lim * 100)) + '%';
-  fill.style.background = n >= lim ? 'linear-gradient(90deg,#e88a6a,#c94f2a)' : '';
+  fill.style.background = n >= lim ? 'linear-gradient(90deg,#f87171,#b91c1c)' : '';
 }
 function changeDownloads(delta) {
   const lim = dlLimit();
