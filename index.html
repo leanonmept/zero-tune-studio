@@ -474,7 +474,8 @@ h1,h2,h3{letter-spacing:-.5px}
 .song-list{gap:10px;padding:0 16px calc(34px + env(safe-area-inset-bottom))}
 .song-card{border-radius:16px;border-color:#e8ebf3;padding:14px 15px 12px;box-shadow:var(--shadow-sm)}
 .song-card:active{transform:scale(.99);box-shadow:var(--shadow-md)}
-.sc-top{gap:6px;margin-bottom:8px}
+.sc-top{gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.sc-top > *{flex:0 0 auto;max-width:100%}
 .tag{font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:7px;background:var(--soft);color:var(--ink2)}
 .badge{font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:7px}
 .badge.s0{background:#f1f3f8;color:#6b7280}
@@ -566,6 +567,47 @@ input[type=range]{accent-color:var(--accent)}
 .auto-row{gap:6px;margin-top:9px}
 .auto-hint{font-size:10.5px;color:var(--ink3)}
 
+/* ---------- 🎧 수노 트랙 선택 ---------- */
+.track-box{margin:0 16px 11px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px 12px;box-shadow:var(--shadow-sm)}
+.track-box[hidden]{display:none}
+.track-box-h{display:flex;align-items:baseline;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.track-box-h b{font-size:12px;font-weight:800;letter-spacing:-.3px;color:var(--ink)}
+.track-box-h span{font-size:10.5px;color:var(--ink3);font-weight:600}
+.track-row{display:flex;align-items:center;gap:6px;padding:8px 9px;border-radius:11px;background:#fbfcfe;border:1px solid var(--line)}
+.track-row + .track-row{margin-top:7px}
+.track-row.on{background:var(--emerald-soft);border-color:var(--emerald-line)}
+.track-no{flex:0 0 auto;min-width:46px;font-size:11.5px;font-weight:800;color:var(--ink2);letter-spacing:-.2px}
+.track-row.on .track-no{color:var(--emerald)}
+.track-listen{flex:0 0 auto;height:29px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink2);font-size:10.5px;font-weight:800;text-decoration:none;display:inline-flex;align-items:center;white-space:nowrap}
+.track-listen:active{background:var(--soft)}
+.track-pick{margin-left:auto;flex:0 0 auto;height:29px;padding:0 11px;border-radius:8px;border:1px solid #c7cbf9;background:#fff;color:var(--accent-deep);font-size:10.5px;font-weight:800;letter-spacing:-.2px;white-space:nowrap}
+.track-pick:active{background:var(--accent-soft)}
+.track-pick.on{border-color:var(--emerald);background:var(--emerald);color:#fff}
+.track-pick.on:active{background:#065f46}
+.st-pill.sel{background:var(--emerald-soft);color:var(--emerald);border:1px solid var(--emerald-line);padding:2px 7px}
+.suno-link.on{border-color:var(--emerald);background:var(--emerald);color:#fff}
+
+/* ---------- 🗑 카드 왼쪽 스와이프 삭제 ---------- */
+.swipe-wrap{position:relative;border-radius:16px;overflow:hidden}
+.song-card{touch-action:pan-y;position:relative;z-index:1;will-change:transform}
+.song-card.swiping{transition:none}
+.song-card.snap{transition:transform .18s ease}
+.swipe-del{
+  position:absolute;top:0;right:0;bottom:0;width:92px;border:0;background:#dc2626;color:#fff;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  font-size:11.5px;font-weight:800;letter-spacing:-.2px;touch-action:manipulation;
+}
+.swipe-del .ico{font-size:17px;line-height:1.1}
+.swipe-del:active{background:#b91c1c}
+#toast.on{pointer-events:auto}
+#toast{display:flex;align-items:center;gap:10px;max-width:none;width:calc(100% - 40px);justify-content:center}
+#toast .toast-act{
+  flex:0 0 auto;border:0;border-radius:999px;padding:6px 11px;background:rgba(255,255,255,.16);color:#fff;
+  font-size:12px;font-weight:800;letter-spacing:-.2px;
+}
+#toast .toast-act:active{background:rgba(255,255,255,.3)}
+#toast .toast-msg{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
 /* ---------- 체크리스트 ---------- */
 .check-row{border-bottom:1px solid var(--line2)}
 .cbox{border-radius:6px;border-color:#dfe3ec;font-size:12px}
@@ -654,6 +696,11 @@ input[type=range]{accent-color:var(--accent)}
       <div class="auto-row" id="auto-row"></div>
       <div class="progress"><i id="d-progress"></i></div>
     </div>
+
+    <section class="track-box" id="track-box" hidden aria-label="수노 트랙 선택">
+      <div class="track-box-h"><b>🎧 수노 트랙</b><span>최종으로 쓸 곡을 골라 주세요</span></div>
+      <div id="track-list"></div>
+    </section>
 
     <nav class="steps" id="steps">
       <button class="step-tab on" data-step="0"><span class="n">①</span>가사·태그</button>
@@ -1147,7 +1194,7 @@ function sampleSongs() {
       },
       youtube: { title: '', desc: '', tags: '' },
       checks: { paid: false, unlisted: false, kids: false, publish: false },
-      status: '', sunoUrls: [], flowStatus: '', flowUrls: [],
+      status: '', sunoUrls: [], selectedSunoIndex: -1, flowStatus: '', flowUrls: [],
       createdAt: now - 3 * 3600e3, updatedAt: now - 2 * 3600e3
     },
     {
@@ -1164,6 +1211,7 @@ function sampleSongs() {
       video: { ratio: '9:16', art: 'pastel', character: 'a cute toy train', scene: 'on a rainbow train track', motion: 'rolling and counting', loop: true },
       youtube: { title: '', desc: '', tags: '' },
       checks: { paid: false, unlisted: false, kids: false, publish: false },
+      status: '', sunoUrls: [], selectedSunoIndex: -1, flowStatus: '', flowUrls: [],
       createdAt: now - 26 * 3600e3, updatedAt: now - 25 * 3600e3
     },
     {
@@ -1177,6 +1225,7 @@ function sampleSongs() {
       video: { ratio: '16:9', art: 'water', character: 'a friendly crescent moon', scene: 'under a starry night sky', motion: 'gently rocking and glowing', loop: true },
       youtube: { title: '', desc: '', tags: '' },
       checks: { paid: false, unlisted: false, kids: false, publish: false },
+      status: '', sunoUrls: [], selectedSunoIndex: -1, flowStatus: '', flowUrls: [],
       createdAt: now - 50 * 3600e3, updatedAt: now - 49 * 3600e3
     }
   ];
@@ -1205,6 +1254,11 @@ function normalizeSong(raw) {
   const vd = raw.video || {};
   const yt = raw.youtube || {};
   const ck = raw.checks || {};
+  const sunoUrls = Array.isArray(raw.sunoUrls) ? raw.sunoUrls.map(String).filter(Boolean).slice(0, 5) : [];
+  /* selectedSunoIndex: 고른 트랙(0·1…) / -1 = 아직 고르지 않음. 트랙 수를 벗어나면 -1로 되돌린다. */
+  const rawSel = raw.selectedSunoIndex;
+  const selNum = (rawSel === null || rawSel === undefined || rawSel === '') ? -1 : Math.floor(Number(rawSel));
+  const selIndex = (isFinite(selNum) && selNum >= 0 && selNum < sunoUrls.length) ? selNum : -1;
   const out = {
     id: raw.id || uid(),
     title: title.slice(0, 60),
@@ -1245,7 +1299,8 @@ function normalizeSong(raw) {
     },
     checks: { paid: !!ck.paid, unlisted: !!ck.unlisted, kids: !!ck.kids, publish: !!ck.publish },
     status: (autoSt === 'queued' || autoSt === 'generated' || autoSt === 'error') ? autoSt : '',
-    sunoUrls: Array.isArray(raw.sunoUrls) ? raw.sunoUrls.map(String).filter(Boolean).slice(0, 5) : [],
+    sunoUrls: sunoUrls,
+    selectedSunoIndex: selIndex,
     queuedAt: Number(raw.queuedAt) || 0,
     generatedAt: raw.generatedAt ? String(raw.generatedAt) : '',
     error: raw.error ? String(raw.error) : '',
@@ -1275,7 +1330,7 @@ function makeSong(title, theme) {
       scenes: SCENE_SETS[5].map(label => ({ label: label, motion: '', shot: '' })), prompt: '', prompts: [] },
     youtube: { title: '', desc: '', tags: '' },
     checks: { paid: false, unlisted: false, kids: false, publish: false },
-    status: '', sunoUrls: [], queuedAt: 0, generatedAt: '', error: '',
+    status: '', sunoUrls: [], selectedSunoIndex: -1, queuedAt: 0, generatedAt: '', error: '',
     flowStatus: '', flowUrls: [], flowQueuedAt: 0, flowGeneratedAt: '', flowError: '',
     createdAt: now, updatedAt: now
   };
@@ -1447,7 +1502,7 @@ function mergeMeta(serverMeta, localMeta) {
 }
 function songSig(arr) {
   return (arr || []).map(function (s) {
-    return s.id + ':' + (Number(s.updatedAt) || 0) + ':' + (s.status || '') + ':' + (s.flowStatus || '');
+    return s.id + ':' + (Number(s.updatedAt) || 0) + ':' + (s.status || '') + ':' + (s.flowStatus || '') + ':' + (Number(s.selectedSunoIndex) || 0);
   }).sort().join('|');
 }
 function metaSig(m) {
@@ -1465,6 +1520,7 @@ function refreshViews() {
     if (!s) { leaveDetailNow(); return; }
     $('#d-updated').textContent = '최근 수정 ' + timeAgo(s.updatedAt);
     renderAutoRow();
+    renderTrackBox();
     renderStagePicker();
     renderProgress();
   }
@@ -1563,6 +1619,21 @@ function toast(msg) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove('on'), 2000);
 }
+/* 실행 취소가 붙은 토스트 (삭제 직후 5초 동안 되돌리기) */
+function toastUndo(msg, label, fn) {
+  const el = $('#toast');
+  el.innerHTML = '<span class="toast-msg">' + esc(msg) + '</span>' +
+    '<button type="button" class="toast-act">' + esc(label) + '</button>';
+  el.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { el.classList.remove('on'); }, 5000);
+  const btn = el.querySelector('.toast-act');
+  if (btn) btn.addEventListener('click', function () {
+    clearTimeout(toastTimer);
+    el.classList.remove('on');
+    fn();
+  }, { once: true });
+}
 
 /* ---------- 보드 ---------- */
 function firstLyricLine(lyrics) {
@@ -1605,18 +1676,36 @@ function flowPillHTML(s) {
   const fs = s.flowStatus || '';
   return fs ? '<span class="st-pill flow-' + fs + '">' + FLOW_LABEL[fs] + '</span>' : '';
 }
+/* ---------- 🎧 수노 트랙 선택 (1번·2번 중 최종 곡) ---------- */
+function selectedIndex(s) {
+  const urls = (s && s.sunoUrls) || [];
+  const n = Number(s && s.selectedSunoIndex);
+  return (isFinite(n) && n >= 0 && n < urls.length) ? Math.floor(n) : -1;
+}
+function trackLabel(i) { return (i + 1) + '번 트랙'; }
+function selPillHTML(s) {
+  const i = selectedIndex(s);
+  return i >= 0 ? '<span class="st-pill sel">✅ ' + trackLabel(i) + ' 선택됨</span>' : '';
+}
+/* 듣기 링크는 트랙마다 따로 — 1번·2번이 카드에서도 구분되게 */
+function trackListenLinks(s) {
+  const urls = (s && s.sunoUrls) || [];
+  const sel = selectedIndex(s);
+  return urls.map(function (u, i) {
+    return '<a class="suno-link' + (i === sel ? ' on' : '') + '" href="' + esc(u) + '" target="_blank" rel="noopener">🎧 ' + (i + 1) + '번 듣기</a>';
+  }).join('');
+}
 function cardHTML(s) {
   const preview = firstLyricLine(s.lyrics) || '가사를 아직 안 썼어요';
   const dots = [0,1,2,3].map(i => '<i class="dot' + (i <= s.stage ? ' on' : '') + '"></i>').join('');
   const st = s.status || '';
   const pill = st ? '<span class="st-pill ' + st + '">' + STATUS_LABEL[st] + '</span>' : '';
-  const url = (s.sunoUrls && s.sunoUrls[0]) || '';
   let actions = st === 'queued'
     ? '<button type="button" class="auto-btn ghost" data-auto-cancel="' + esc(s.id) + '">⏳ 대기 취소</button>'
     : '<button type="button" class="auto-btn" data-auto="' + esc(s.id) + '">🤖 자동 생성 요청</button>';
-  if (url) actions += '<a class="suno-link" href="' + esc(url) + '" target="_blank" rel="noopener">🎧 수노에서 듣기</a>';
+  actions += trackListenLinks(s);
   return '<article class="song-card" data-open="' + esc(s.id) + '" role="button" tabindex="0" aria-label="' + esc(s.title) + ' 열기">' +
-    '<div class="sc-top"><span class="tag">' + esc(s.theme) + '</span>' + pill + flowPillHTML(s) +
+    '<div class="sc-top"><span class="tag">' + esc(s.theme) + '</span>' + pill + flowPillHTML(s) + selPillHTML(s) +
     '<span class="badge s' + s.stage + '">' + STAGES[s.stage].label + '</span></div>' +
     '<h2 class="sc-title">' + esc(s.title) + '</h2>' +
     '<p class="sc-preview">' + esc(preview) + '</p>' +
@@ -1628,6 +1717,7 @@ function cardHTML(s) {
 
 function renderBoard() {
   const songs = DB.songs;
+  swipe.openId = null;
   const cnt = { all: songs.length, '0': 0, '1': 0, '2': 0, '3': 0 };
   songs.forEach(s => { cnt[String(s.stage)] = (cnt[String(s.stage)] || 0) + 1; });
 
@@ -1660,7 +1750,120 @@ function renderBoard() {
       (q ? '<button data-clear-filter="1">검색 지우기</button>' : '<button data-new="1">＋ 새 곡 만들기</button>') + '</div>';
     return;
   }
-  $('#song-list').innerHTML = list.map(cardHTML).join('');
+  $('#song-list').innerHTML = list.map(swipeWrapHTML).join('');
+}
+/* 카드마다 뒤에 빨간 삭제 버튼을 한 장씩 — 왼쪽으로 밀면 드러난다 */
+function swipeWrapHTML(s) {
+  return '<div class="swipe-wrap" data-swipe="' + esc(s.id) + '">' +
+    '<button type="button" class="swipe-del" data-del="' + esc(s.id) + '" aria-label="' + esc(s.title) + ' 삭제">' +
+    '<span class="ico">🗑</span>삭제</button>' +
+    cardHTML(s) + '</div>';
+}
+
+/* ---------- 🗑 카드 왼쪽 스와이프 삭제 ---------- */
+const SWIPE_W = 92;
+const swipe = { id: '', el: null, x0: 0, y0: 0, dx: 0, base: 0, axis: null, moved: false, openId: null };
+let swipeSuppressUntil = 0;
+
+function setCardShift(el, px, animate) {
+  if (!el) return;
+  el.classList.toggle('swiping', !animate);
+  el.style.transform = px ? 'translateX(' + Math.round(px) + 'px)' : '';
+  if (animate) {
+    el.classList.add('snap');
+    clearTimeout(el._snapT);
+    el._snapT = setTimeout(function () { el.classList.remove('snap'); }, 220);
+  }
+}
+function closeOpenSwipe() {
+  if (!swipe.openId) return;
+  const wrap = document.querySelector('[data-swipe="' + swipe.openId + '"]');
+  const card = wrap && wrap.querySelector('.song-card');
+  if (card) setCardShift(card, 0, true);
+  swipe.openId = null;
+}
+function wireSwipe() {
+  const list = $('#song-list');
+  list.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (e.target.closest('.swipe-del')) { swipeSuppressUntil = 0; return; }
+    const card = e.target.closest('.song-card');
+    if (!card) return;
+    const wrap = card.parentNode;
+    const id = wrap && wrap.dataset ? wrap.dataset.swipe : '';
+    if (!id) return;
+    if (swipe.openId && swipe.openId !== id) closeOpenSwipe();
+    swipe.id = id;
+    swipe.el = card;
+    swipe.x0 = e.clientX;
+    swipe.y0 = e.clientY;
+    swipe.dx = 0;
+    swipe.axis = null;
+    swipe.moved = false;
+    swipe.base = swipe.openId === id ? -SWIPE_W : 0;
+  });
+  list.addEventListener('pointermove', function (e) {
+    if (!swipe.el) return;
+    const dx = e.clientX - swipe.x0;
+    const dy = e.clientY - swipe.y0;
+    if (!swipe.axis) {
+      if (Math.abs(dx) < 7 && Math.abs(dy) < 7) return;
+      /* 가로인지 세로인지 먼저 판정 — 세로는 스크롤에 양보한다 */
+      swipe.axis = Math.abs(dx) > Math.abs(dy) * 1.25 ? 'x' : 'y';
+      if (swipe.axis === 'y') { swipe.el = null; return; }
+      swipe.moved = true;
+      /* 손가락·마우스가 카드 밖으로 나가도 계속 따라오게 */
+      try { swipe.el.setPointerCapture(e.pointerId); } catch (err) {}
+    }
+    if (swipe.axis !== 'x') return;
+    if (e.cancelable) e.preventDefault();
+    let px = swipe.base + dx;
+    if (px > 0) px = Math.min(px * 0.25, 18);
+    if (px < -SWIPE_W) px = -SWIPE_W + (px + SWIPE_W) * 0.3;
+    swipe.dx = dx;
+    setCardShift(swipe.el, px, false);
+  });
+  function endSwipe() {
+    if (!swipe.el) { swipe.axis = null; return; }
+    if (swipe.axis === 'x') {
+      const px = swipe.base + swipe.dx;
+      const open = px < -SWIPE_W * 0.45;
+      setCardShift(swipe.el, open ? -SWIPE_W : 0, true);
+      swipe.openId = open ? swipe.id : null;
+      if (swipe.moved) swipeSuppressUntil = Date.now() + 350;
+    }
+    swipe.el = null;
+    swipe.axis = null;
+  }
+  list.addEventListener('pointerup', endSwipe);
+  list.addEventListener('pointercancel', endSwipe);
+  window.addEventListener('pointerup', endSwipe);
+  window.addEventListener('pointercancel', endSwipe);
+  /* 스와이프 직후의 클릭은 카드 열기/링크 열기로 이어지지 않게 막는다 */
+  document.addEventListener('click', function (e) {
+    if (Date.now() < swipeSuppressUntil) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
+}
+function deleteSongById(id) {
+  const idx = DB.songs.findIndex(function (x) { return x.id === id; });
+  if (idx < 0) return;
+  const song = DB.songs[idx];
+  DB.songs.splice(idx, 1);
+  addTombstone(id);
+  save(true);
+  renderBoard();
+  queuePush(true);
+  toastUndo('‘' + song.title + '’ 삭제했어요', '실행 취소', function () {
+    if (DB.songs.some(function (x) { return x.id === id; })) return;
+    if (DB.meta.deleted) delete DB.meta.deleted[id];
+    song.updatedAt = Date.now(); /* tombstone보다 최신이어야 다시 살아난다 */
+    DB.songs.splice(Math.min(idx, DB.songs.length), 0, song);
+    touchMeta();
+    save(true);
+    renderBoard();
+    queuePush(true);
+    toast('삭제를 취소했어요');
+  });
 }
 
 /* ---------- 상세 ---------- */
@@ -1702,6 +1905,7 @@ function fillDetail() {
   $('#d-updated').textContent = '최근 수정 ' + timeAgo(s.updatedAt);
   renderStagePicker();
   renderAutoRow();
+  renderTrackBox();
   renderProgress();
   renderTagChips();
   renderStyleChips();
@@ -1746,16 +1950,51 @@ function renderAutoRow() {
   const s = cur(), box = $('#auto-row');
   if (!s || !box) return;
   const st = s.status || '';
-  const url = (s.sunoUrls && s.sunoUrls[0]) || '';
   let h = '';
   if (st) h += '<span class="st-pill ' + st + '">' + STATUS_LABEL[st] + '</span>';
   h += flowPillHTML(s);
+  h += selPillHTML(s);
   if (st === 'queued') h += '<button type="button" class="auto-btn ghost" data-auto-cancel="' + esc(s.id) + '">요청 취소</button>';
   else h += '<button type="button" class="auto-btn" data-auto="' + esc(s.id) + '">🤖 자동 생성 요청</button>';
-  if (url) h += '<a class="suno-link" href="' + esc(url) + '" target="_blank" rel="noopener">🎧 수노에서 듣기</a>';
-  if (st === 'generated' && !url) h += '<span class="auto-hint">결과 링크 기다리는 중</span>';
+  if (st === 'generated' && !(s.sunoUrls || []).length) h += '<span class="auto-hint">결과 링크 기다리는 중</span>';
   h += flowActionHTML(s);
   box.innerHTML = h;
+}
+/* 수노 트랙 목록: 트랙마다 독립된 줄에 [🎧 N번 듣기] [이 곡으로 선택] */
+function renderTrackBox() {
+  const s = cur(), box = $('#track-box'), list = $('#track-list');
+  if (!box || !list) return;
+  if (!s) { box.hidden = true; list.innerHTML = ''; return; }
+  const urls = Array.isArray(s.sunoUrls) ? s.sunoUrls : [];
+  if (!urls.length) { box.hidden = true; list.innerHTML = ''; return; }
+  const sel = selectedIndex(s);
+  box.hidden = false;
+  list.innerHTML = urls.map(function (u, i) {
+    const on = i === sel;
+    return '<div class="track-row' + (on ? ' on' : '') + '">' +
+      '<span class="track-no">' + trackLabel(i) + '</span>' +
+      '<a class="track-listen" href="' + esc(u) + '" target="_blank" rel="noopener">🎧 ' + (i + 1) + '번 듣기</a>' +
+      '<button type="button" class="track-pick' + (on ? ' on' : '') + '" data-pick="' + i + '" aria-pressed="' + on + '">' +
+      (on ? '✅ 선택됨' : '이 곡으로 선택') + '</button>' +
+      '</div>';
+  }).join('');
+}
+function pickTrack(s, idx) {
+  if (!s) return;
+  const urls = Array.isArray(s.sunoUrls) ? s.sunoUrls : [];
+  const n = Math.floor(Number(idx));
+  if (!(n >= 0) || n >= urls.length) { toast('이 트랙은 선택할 수 없어요'); return; }
+  if (selectedIndex(s) === n) {
+    s.selectedSunoIndex = -1;
+    toast('트랙 선택을 해제했어요');
+  } else {
+    s.selectedSunoIndex = n;
+    toast((n + 1) + '번 트랙을 최종 곡으로 선택했어요');
+  }
+  s.updatedAt = Date.now();
+  save(true);
+  refreshViews();
+  queuePush(true);
 }
 function requestAuto(id) {
   const s = DB.songs.find(x => x.id === id);
@@ -2362,6 +2601,7 @@ function wire() {
     ui.filter = b.dataset.filter;
     renderBoard();
   });
+  wireSwipe();
   $('#search').addEventListener('input', function (e) {
     ui.q = e.target.value;
     renderBoard();
@@ -2369,6 +2609,8 @@ function wire() {
   $('#song-list').addEventListener('click', function (e) {
     if (e.target.closest('[data-new]')) { openNewSheet(); return; }
     if (e.target.closest('[data-clear-filter]')) { ui.q = ''; $('#search').value = ''; renderBoard(); return; }
+    const delBtn = e.target.closest('[data-del]');
+    if (delBtn) { deleteSongById(delBtn.dataset.del); return; }
     const auto = e.target.closest('[data-auto],[data-auto-cancel]');
     if (auto) {
       if (auto.dataset.auto) requestAuto(auto.dataset.auto);
@@ -2383,7 +2625,11 @@ function wire() {
     }
     if (e.target.closest('a[href]')) return;
     const card = e.target.closest('[data-open]');
-    if (card) openSong(card.dataset.open);
+    if (card) {
+      /* 밀어서 열린 카드를 누르면 먼저 닫는다 */
+      if (swipe.openId && card.dataset.open === swipe.openId) { closeOpenSwipe(); return; }
+      openSong(card.dataset.open);
+    }
   });
   $('#song-list').addEventListener('keydown', function (e) {
     if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('[data-open]')) {
@@ -2433,9 +2679,10 @@ function wire() {
   detail.addEventListener('click', function (e) {
     const s = cur();
     if (!s) return;
-    const el = e.target.closest('[data-step],[data-stage],[data-tag],[data-preset],[data-inst],[data-voc],[data-mood],[data-bpm],[data-ratio],[data-art],[data-char],[data-scene],[data-motion],[data-check],[data-copy],[data-goto],[data-finish],[data-auto],[data-auto-cancel],[data-flow],[data-flow-cancel],[data-scene-count]');
+    const el = e.target.closest('[data-step],[data-stage],[data-tag],[data-preset],[data-inst],[data-voc],[data-mood],[data-bpm],[data-ratio],[data-art],[data-char],[data-scene],[data-motion],[data-check],[data-copy],[data-goto],[data-finish],[data-auto],[data-auto-cancel],[data-flow],[data-flow-cancel],[data-scene-count],[data-pick]');
     if (!el) return;
     const d = el.dataset;
+    if (d.pick != null) { pickTrack(s, Number(d.pick)); return; }
     if (d.sceneCount) { setSceneCount(Number(d.sceneCount)); return; }
     if (d.auto) { requestAuto(d.auto); return; }
     if (d.autoCancel) { cancelAuto(d.autoCancel); return; }
