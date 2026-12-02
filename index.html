@@ -2791,7 +2791,8 @@ function wire() {
     if (!window.confirm('“' + s.title + '” 곡을 지울까요? 되돌릴 수 없어요.')) return;
     addTombstone(s.id);
     DB.songs = DB.songs.filter(x => x.id !== s.id);
-    save();
+    save(true);
+    queuePush(true);
     closeSheets();
     ui.songId = null;
     leaveDetailNow();
