@@ -17,7 +17,7 @@
 |---|---|
 | `index.html` | 앱 전체 (화면·스타일·로직 포함, 단일 파일) |
 | `manifest.json` | PWA 매니페스트 (홈 화면 추가용) |
-| `sw.js` | 서비스 워커 — 오프라인 캐시 (`zero-tune-studio-v13`) |
+| `sw.js` | 서비스 워커 — 오프라인 캐시 (`zero-tune-studio-v14`) |
 | `icon-192.png` / `icon-512.png` | 앱 아이콘 |
 | `apple-touch-icon.png` | iOS 홈 화면 아이콘 |
 
@@ -61,7 +61,14 @@
    - 세부사항 칸은 ① 요청/기획에서 **펼쳐진 채**로 열려 있고, 제목 줄 오른쪽 요약(예: `포근한 자장가 · 72 BPM`)을 눌러 접었다 폈다 할 수 있어요(접으면 버튼이 첫 화면에 바로 옴).
    - 메모만 있고 가사가 없어도 요청됩니다. 요청하면 `status: queued`로 서버 대기열에 즉시 올라갑니다
    (버튼이 `생성 취소`로 바뀜).
+   - 바로 아래 **`✍️ 가사만 짜줘`**(가사가 있으면 **`✍️ 가사 다시 짜줘`**)를 누르면 `lyricsStatus: queued`로
+   서버 대기열에 올라가고, AI가 요청 메모 방향대로 **가사만** 새로 써서 앱에 채워 줍니다(수노 크레딧 미사용).
 3. **🎧 수노 트랙** — 생성이 끝나면 나타납니다.
+   - **✍️ AI 가사만 짜기**: ①요청/기획의 `🤖 곡 만들어줘` 바로 아래와 ②수노 생성의 `① 가사` 칸 맨 위에 같은 버튼이 있습니다.
+     - `✍️ 가사만 짜줘`(가사 없음) / `✍️ 가사 다시 짜줘`(가사 있음) — 누르면 `lyricsStatus: "queued"`·`lyricsQueuedAt` 저장, 버튼이 `가사 요청 취소`로 바뀌고 상태 배지에 `✍️ 가사 쓰는 중`.
+     - `📝 AI 요청 메모`에 원하는 수정 방향(예: “후렴을 더 짧고 쉬운 말로, 계절은 겨울”)을 적어 두면 그대로 반영됩니다.
+     - 가사가 도착하면(`POST /songs/:id/result`의 `lyrics`) 가사 칸이 새 가사로 바뀌고 `✍️ 가사를 새로 썼어요 · N분 전`이 6시간 동안 보입니다.
+     - 수노 곡 생성(`status`)·Flow 영상(`flowStatus`)과 **따로** 움직입니다 — 가사만 다시 써도 이미 만든 곡·영상은 그대로입니다.
    - **1번 트랙**: `🎧 1번 듣기` + `이 곡으로 선택`
    - **2번 트랙**: `🎧 2번 듣기` + `이 곡으로 선택`
    - 고른 트랙은 초록 줄로 강조되고 `✓ 선택됨`. 다시 누르면 해제, 다른 트랙을 누르면 전환.
@@ -172,7 +179,8 @@
   상단 배지가 `동기화됨 / 동기화 중 / 오프라인`을 알려 줘요.
 - 필드: `title` · `theme` · `stage(0~3)` · **`requestNote`(요청 메모)** · `lyrics` · `style` · `video` · `youtube` ·
   `checks` · `status(queued·generated·error)` · `sunoUrls[]` · **`selectedSunoIndex`(1번=0, 2번=1, 안 골랐으면 -1)** ·
-  **`previewUrl`(합본 MP4 또는 유튜브 미리보기 주소)** · `flowStatus` · `flowUrls[]` · `createdAt/updatedAt`.
+  **`previewUrl`(합본 MP4 또는 유튜브 미리보기 주소)** · `flowStatus` · `flowUrls[]` ·
+  **`lyricsStatus(queued·generated·error)` · `lyricsQueuedAt` · `lyricsGeneratedAt` · `lyricsError`** · `createdAt/updatedAt`.
 - `meta`에는 `deleted`(영구 삭제 tombstone)와 **`trash`**(휴지통, `deletedAt`이 붙은 곡 객체 배열)가 있습니다.
   동기화는 두 기기의 `trash`를 id별로 합친 뒤, 이미 복원됐거나(곡 `updatedAt` ≥ `deletedAt`) 영구 삭제된(tombstone ≥ `deletedAt`)
   항목을 걷어 내고 다시 올립니다 — 한 기기에서 복원·영구 삭제한 결과가 다른 기기로도 그대로 이어집니다.
@@ -190,9 +198,13 @@
 
 - `GET /health` → `{ok:true, service:"suno-studio-sync"}` (공개)
 - `GET /songs` → `{songs, meta, updatedAt}` · `PUT /songs` `{songs, meta}` → `{ok:true, updatedAt}`
-- `GET /queue` → 수노 대기(`status:"queued"`)와 Flow 대기(`flowStatus:"queued"`) 목록. **요청 메모·선택 트랙이 곡 객체에 함께 실립니다.**
+- `GET /queue` → 수노 대기(`status:"queued"`)·Flow 대기(`flowStatus:"queued"`)·AI 가사 대기(`lyricsStatus:"queued"`) 목록.
+  `pendingCount = pendingSuno + pendingFlow + pendingLyrics`이고, 각 곡 객체에 **요청 메모·선택 트랙·기존 가사가 함께 실립니다.**
 - `POST /songs/:id/result` → `status`·`sunoUrls`·`flowStatus`·`flowUrls` 반영
-- 검증 스크립트: `work/suno-studio-sync/test_flow_queue.py` · `test_flow_scenes.py`
+  + **가사: `{lyrics: "...", lyricsStatus: "generated", lyricsGeneratedAt: ISO8601}`** (`lyricsStatus` 생략 시 `generated`, `lyrics` 없이 `generated`는 400)
+  · 실패 시 `{lyricsStatus: "error", lyricsError: "..."}` (이때 기존 가사는 그대로 둠)
+- `PUT /songs` 결과 보호: 수노·Flow와 같은 규칙으로 **가사도** 이미 나온 `generated`/`error` 결과보다 오래된 `queued` 동기화가 덮지 못합니다(가사 본문까지 되돌림).
+- 검증 스크립트: `work/suno-studio-sync/test_flow_queue.py` · `test_flow_scenes.py` · `test_put_protection_local.py` · `test_lyrics_regen_local.py`
 
 ## 배포
 

@@ -195,6 +195,21 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .ask-hint{margin-top:9px;font-size:11px;color:var(--ink4);line-height:1.5;text-align:center;letter-spacing:-.1px}
 .ask-extra{margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .ask-extra:empty{display:none}
+/* ✍️ AI 가사만 짜기 (수노 크레딧 미사용) */
+.ask-lyrics{margin-top:9px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ask-lyrics:empty{display:none}
+.lyrics-cta{margin:0 0 11px}
+.lyrics-cta:empty{display:none}
+.lyrics-btn{
+  flex:0 0 auto;height:38px;padding:0 13px;border-radius:11px;border:1px solid var(--line);background:#fff;
+  color:var(--ink);font-size:12.5px;font-weight:800;letter-spacing:-.3px;font-family:inherit;
+}
+.lyrics-btn:active{background:var(--soft)}
+.lyrics-btn.ghost{color:var(--ink3)}
+.lyrics-state{font-size:10.5px;font-weight:700;color:var(--ink4);letter-spacing:-.1px;line-height:1.4}
+.lyrics-state.busy{color:var(--accent)}
+.lyrics-state.good{color:var(--ok)}
+.lyrics-state.warn{color:var(--bad)}
 /* 🎛 수노 세부사항 — 요청 메모 바로 아래, 🤖 버튼 바로 위 */
 .ask-details-bar{
   margin-top:12px;width:100%;display:flex;align-items:center;gap:8px;padding:11px 12px;
@@ -576,6 +591,7 @@ input[type=range]{flex:1 1 auto;accent-color:var(--ink);height:4px}
 
       <button type="button" class="ask-btn" id="btn-ask">🤖 곡 만들어줘</button>
       <p class="ask-hint">메모만 적고 눌러도 돼요 · 위 🎛 세부사항이 그대로 반영돼요</p>
+      <div class="ask-lyrics" id="ask-lyrics-cta"></div>
       <div class="ask-extra" id="ask-extra"></div>
     </section>
 
@@ -599,6 +615,7 @@ input[type=range]{flex:1 1 auto;accent-color:var(--ink);height:4px}
           <div class="card">
             <h2 class="card-h">가사 쓰기</h2>
             <p class="hint">수노는 <b>[Verse]</b> · <b>[Chorus]</b> 태그로 곡의 구조를 읽어요. 태그를 누르면 커서 자리에 들어가요.</p>
+            <div class="lyrics-cta" id="lyrics-cta"></div>
             <div class="chiprow" id="tag-chips"></div>
             <div style="height:10px"></div>
             <textarea id="lyrics" class="field" placeholder="[Verse 1]&#10;가사를 여기에 써 보세요&#10;&#10;[Chorus]&#10;후렴은 짧고 쉽게"></textarea>
@@ -1508,6 +1525,7 @@ function normalizeSong(raw) {
   if (!raw || typeof raw !== 'object') return null;
   const autoSt = String(raw.status == null ? '' : raw.status);
   const flowSt = String(raw.flowStatus == null ? '' : raw.flowStatus);
+  const lyricsSt = String(raw.lyricsStatus == null ? '' : raw.lyricsStatus);
   const title = String(raw.title == null ? '' : raw.title).trim();
   if (!title) return null;
   const stage = Math.max(0, Math.min(3, Number(raw.stage) || 0));
@@ -1528,6 +1546,10 @@ function normalizeSong(raw) {
     theme, stage,
     requestNote: String(raw.requestNote == null ? '' : raw.requestNote).slice(0, 600),
     lyrics: String(raw.lyrics == null ? '' : raw.lyrics),
+    lyricsStatus: (lyricsSt === 'queued' || lyricsSt === 'generated' || lyricsSt === 'error') ? lyricsSt : '',
+    lyricsQueuedAt: Number(raw.lyricsQueuedAt) || 0,
+    lyricsGeneratedAt: raw.lyricsGeneratedAt ? String(raw.lyricsGeneratedAt) : '',
+    lyricsError: raw.lyricsError ? String(raw.lyricsError) : '',
     style: {
       preset,
       instruments: Array.isArray(st.instruments) ? st.instruments.filter(x => typeof x === 'string') : PRESETS[preset].instruments.slice(),
@@ -1625,6 +1647,7 @@ function makeSong(title, theme) {
   const p = PRESETS[key];
   return {
     id: uid(), title: String(title || '새 곡').trim().slice(0, 60) || '새 곡', theme, stage: 0, requestNote: '', lyrics: '',
+    lyricsStatus: '', lyricsQueuedAt: 0, lyricsGeneratedAt: '', lyricsError: '',
     style: { preset: key, instruments: p.instruments.slice(), vocals: p.vocals.slice(), moods: p.moods.slice(), bpm: p.bpm },
     video: { ratio: '16:9', art: 'clay', character: '', scene: '', motion: '', loop: true,
       scenes: SCENE_SETS[5].map((label, i) => ({ label: label, motion: '', shot: '', koDesc: (sceneBeat({ theme: theme }, { label: label }, i) || {}).ko || '' })), prompt: '', prompts: [] },
@@ -1966,7 +1989,7 @@ function songSig(arr) {
     const scenes = ((s && s.video && s.video.scenes) || []).map(function (sc) {
       return [sc.label || '', sc.motion || '', sc.shot || '', sc.koDesc || ''].join('~');
     }).join('|');
-    return s.id + ':' + (Number(s.updatedAt) || 0) + ':' + (s.status || '') + ':' + (s.flowStatus || '') + ':' + (Number(s.selectedSunoIndex) || 0) + ':' + scenes;
+    return s.id + ':' + (Number(s.updatedAt) || 0) + ':' + (s.status || '') + ':' + (s.flowStatus || '') + ':' + (s.lyricsStatus || '') + ':' + (Number(s.selectedSunoIndex) || 0) + ':' + scenes;
   }).sort().join('||');
 }
 function metaSig(m) {
@@ -1987,6 +2010,8 @@ function refreshViews() {
     if (!s) { leaveDetailNow(); return; }
     $('#d-updated').textContent = '최근 수정 ' + timeAgo(s.updatedAt);
     renderRequestBox();
+    renderLyricsCta();
+    updateLyricField();
     renderTrackBox();
     renderStagePicker();
     updateSummaries();
@@ -2173,6 +2198,7 @@ function trackListenLinks(s) {
 function cardStateInfo(s) {
   const sel = selectedIndex(s);
   if (s.status === 'queued') return { label: '🤖 만들고 있어요', cls: 'busy' };
+  if (s.lyricsStatus === 'queued') return { label: '✍️ 가사 쓰는 중', cls: 'busy' };
   if (s.status === 'error') return { label: '⚠️ 생성 실패', cls: 'warn' };
   if (s.status === 'generated' && (s.sunoUrls || []).length) {
     return sel >= 0 ? { label: '✓ ' + trackLabel(sel) + ' 선택', cls: 'good' } : { label: '🎵 곡 도착', cls: 'good' };
@@ -2409,6 +2435,7 @@ function fillDetail() {
   autoGrowNote();
   renderStagePicker();
   renderRequestBox();
+  renderLyricsCta();
   renderTrackBox();
   updateSummaries();
   renderTagChips();
@@ -2446,6 +2473,7 @@ function renderStagePicker() {
 }
 function statusInfo(s) {
   if (s.status === 'queued') return { label: '🤖 만들고 있어요', cls: 'busy' };
+  if (s.lyricsStatus === 'queued') return { label: '✍️ 가사 쓰는 중', cls: 'busy' };
   if (s.status === 'error') return { label: '⚠️ 생성 실패', cls: 'warn' };
   if (s.status === 'generated') {
     return (s.sunoUrls || []).length ? { label: '🎵 곡 도착 · 들어보세요', cls: 'good' } : { label: '🎵 곧 도착해요', cls: 'good' };
@@ -2494,6 +2522,64 @@ function askNow() {
     return;
   }
   requestAuto(s.id);
+}
+/* ---------- ✍️ AI 가사만 짜기 (수노 크레딧을 쓰지 않고 가사만 작성·재작성) ----------
+   requestNote에 적은 방향을 그대로 전달하고, 완성된 가사는 외부 자동 생성 작업이
+   POST /songs/:id/result 로 앱에 채워 넣는다. */
+function lyricsCtaHTML(s) {
+  if (!s) return '';
+  if (s.lyricsStatus === 'queued') {
+    return '<button type="button" class="lyrics-btn ghost" data-lyrics-cancel="' + esc(s.id) + '">가사 요청 취소</button>' +
+      '<span class="lyrics-state busy">✍️ 가사 쓰는 중</span>';
+  }
+  const has = String(s.lyrics || '').trim().length > 0;
+  let h = '<button type="button" class="lyrics-btn" data-lyrics-ask="' + esc(s.id) + '">' +
+    (has ? '✍️ 가사 다시 짜줘' : '✍️ 가사만 짜줘') + '</button>';
+  if (s.lyricsStatus === 'error') {
+    h += '<span class="lyrics-state warn">⚠️ 가사 실패 · ' + esc(String(s.lyricsError || '다시 시도해 보세요').slice(0, 40)) + '</span>';
+  } else if (s.lyricsStatus === 'generated' && s.lyricsGeneratedAt) {
+    const ms = Date.parse(s.lyricsGeneratedAt);
+    if (Number.isFinite(ms) && Date.now() - ms < 6 * 3600e3) {
+      h += '<span class="lyrics-state good">✍️ 가사를 새로 썼어요 · ' + timeAgo(ms) + '</span>';
+    }
+  }
+  return h;
+}
+function renderLyricsCta() {
+  const html = lyricsCtaHTML(cur());
+  const ask = $('#ask-lyrics-cta');
+  if (ask) ask.innerHTML = html;
+  const box = $('#lyrics-cta');
+  if (box) box.innerHTML = html;
+}
+function requestLyrics(id) {
+  const s = DB.songs.find(x => x.id === id);
+  if (!s) return;
+  if (s.lyricsStatus === 'queued') { toast('이미 가사를 쓰고 있어요'); return; }
+  const c = cur();
+  if (c && c.id === s.id) {
+    const note = $('#request-note');
+    if (note) s.requestNote = note.value;
+  }
+  s.lyricsStatus = 'queued';
+  s.lyricsQueuedAt = Date.now();
+  s.lyricsError = '';
+  s.updatedAt = Date.now();
+  save(true);
+  refreshViews();
+  queuePush(true);
+  toast('가사 작성을 요청했어요 · 수노 크레딧은 쓰지 않아요');
+}
+function cancelLyrics(id) {
+  const s = DB.songs.find(x => x.id === id);
+  if (!s || s.lyricsStatus !== 'queued') return;
+  s.lyricsStatus = '';
+  s.lyricsQueuedAt = 0;
+  s.updatedAt = Date.now();
+  save(true);
+  refreshViews();
+  queuePush(true);
+  toast('가사 요청을 취소했어요');
 }
 /* 수노 트랙 목록: 트랙마다 독립된 줄에 [🎧 N번 듣기] [이 곡으로 선택] */
 /* Flow 요청 버튼 — 트랙을 고르지 않아도 언제든 누를 수 있게 항상 연다 */
@@ -2767,6 +2853,17 @@ function autoGrowLyrics() {
 function updateLyricCount() {
   const v = $('#lyrics').value || '';
   $('#lyric-count').textContent = v.length + '자';
+}
+/* 동기화로 서버 가사가 새로 들어오면(✍️ 가사 재작성 결과) 편집 중이 아닐 때 가사칸도 맞춰 준다 */
+function updateLyricField() {
+  const s = cur(), ta = $('#lyrics');
+  if (!s || !ta) return;
+  if (document.activeElement === ta) return;
+  const v = s.lyrics || '';
+  if (ta.value === v) return;
+  ta.value = v;
+  updateLyricCount();
+  requestAnimationFrame(autoGrowLyrics);
 }
 
 /* ---------- ② 수노 스타일 ---------- */
@@ -3723,9 +3820,11 @@ function wire() {
   detail.addEventListener('click', function (e) {
     const s = cur();
     if (!s) return;
-    const el = e.target.closest('[data-step],[data-stage],[data-tag],[data-preset],[data-inst],[data-voc],[data-mood],[data-bpm],[data-ratio],[data-art],[data-char],[data-scene],[data-motion],[data-check],[data-copy],[data-goto],[data-finish],[data-auto],[data-auto-cancel],[data-flow],[data-flow-cancel],[data-scene-count],[data-pick],[data-acc],[data-details],[data-fill-scenes],[data-next-stage],[data-goto-board],[data-pcat],[data-apply-custom],[data-del-custom]');
+    const el = e.target.closest('[data-step],[data-stage],[data-tag],[data-preset],[data-inst],[data-voc],[data-mood],[data-bpm],[data-ratio],[data-art],[data-char],[data-scene],[data-motion],[data-check],[data-copy],[data-goto],[data-finish],[data-auto],[data-auto-cancel],[data-flow],[data-flow-cancel],[data-scene-count],[data-pick],[data-acc],[data-details],[data-fill-scenes],[data-next-stage],[data-goto-board],[data-pcat],[data-apply-custom],[data-del-custom],[data-lyrics-ask],[data-lyrics-cancel]');
     if (!el) return;
     const d = el.dataset;
+    if (d.lyricsAsk) { requestLyrics(d.lyricsAsk); return; }
+    if (d.lyricsCancel) { cancelLyrics(d.lyricsCancel); return; }
     if (d.fillScenes) { fillSceneBeats(); return; }
     if (d.details != null) { toggleDetails(); return; }
     if (d.acc != null) {
