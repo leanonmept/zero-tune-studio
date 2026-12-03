@@ -230,6 +230,26 @@ Playwright 390×844 라이브(`https://leanonmept.github.io/zero-tune-studio/`) 
 스크립트: `work/zero-tune-studio-verify/live_copyright.py` · `work/zero-tune-studio-verify/copyright_test.py`.
 스크린샷: `downloads/suno-studio-verify/c2_art.png` · `c2_prompts.png` · `c2_prompts2.png` · `live_copyright_train.png` · `live_copyright_moon.png`.
 
+## 검증 (2026-12-03 🎤 새 가사 적용 Cover·새 멜로디 · 캐시 v15)
+
+Playwright 390×844 라이브(`https://leanonmept.github.io/zero-tune-studio/?v=v15apply`, 캐시 `zero-tune-studio-v15`) —
+`② 수노 생성`의 `① 가사` 칸 맨 아래(가사 본문·`📋 가사 + 태그 복사` 아래)에 두 버튼이 구분선과 함께 보임.
+트랙을 안 골랐을 때(`selectedSunoIndex: -1`) **`🎤 이 곡 멜로디로(Cover) 다시 만들기`는 잠기고**
+`Cover는 기준 트랙이 필요해요 · 먼저 위에서 기준 트랙을 1개 골라주세요`가 보이며, `🤖 새 멜로디로 다시 만들기`는 바로 누를 수 있음.
+`이 곡으로 선택`으로 트랙을 고르면(앱은 ③ 영상 제작으로 넘어감 → `수노 생성` 탭으로 돌아오면) Cover가 열리고
+`Cover는 1번 트랙 멜로디에 지금 가사를 얹어요 · 새 멜로디는 가사만으로 처음부터 만들어요` 안내로 바뀜.
+Cover를 누르면 PUT 본문에 **`status: "queued"` · `queuedAt` · `sunoMode: "cover"` · `coverSourceUrl: "https://suno.com/song/13ecea89-…"`**(고른 1번 트랙) · `selectedSunoIndex: 0` · 지금 가사(1079자)가 그대로 실리고 `stage`는 1 유지.
+요청 중에는 두 버튼이 잠기고 `이미 생성 요청이 대기열에 있어요 · 위 ‘생성 취소’를 누르면 취소할 수 있어요`가 보이며,
+`생성 취소` 뒤 `🤖 새 멜로디로`를 누르면 `sunoMode: "create"` · `coverSourceUrl: ""`로 다시 올라감.
+새로고침해도 대기 상태가 서버값으로 유지되고, 결과가 도착하면 `최근 요청 방식 · 새 멜로디`(Cover 요청이면 `Cover(고른 트랙 멜로디)`)가 남음.
+모든 상태에서 가로 넘침 0건(390/390)·콘솔 오류 0건·pageerror 0건.
+**API(GET/PUT·preflight)는 전부 Playwright route 스텁 — 검증 전/후 Cloudflare KV `songs` 6곡·`meta`(휴지통 4) 깊은 비교 동일, `updatedAt`도 그대로(실제 KV 읽기·쓰기 0건).**
+Worker(`worker.mjs`)는 **코드 변경 없음** — 곡 객체를 그대로 저장·반환하는 구조라 `sunoMode`·`coverSourceUrl`이 유실되지 않음.
+가짜 KV 단위 검증 **19/19 통과**(PUT 왕복 보존·`/queue`의 `pendingSuno`에 두 필드+가사 동봉·`generated` 결과의 `sunoUrls`·`generatedAt` 저장과 모드 유지·오래된 `queued` 동기화의 결과 보호·잘못된 `status` 400).
+배포된 서버는 읽기로만 확인: `GET /queue` → `pendingCount/pendingSunoCount/pendingFlowCount/pendingLyricsCount: 0`, 실제 KV 곡 객체에 Worker가 모르는 `requestNote`·`selectedSunoIndex`·`lyricsStatus`·`video.scenes`·`previewUrl`이 그대로 실려 있음(pass-through 증거).
+스크립트: `work/suno-studio-sync/test_suno_mode_local.py` · `work/zero-tune-studio-verify/lyrics_apply_verify.py` (`local` / `live`).
+스크린샷: `downloads/suno-studio-verify/lyrics_apply_buttons.png` · `lyrics_apply_buttons_full.png` · `lyrics_apply_disabled.png` · `lyrics_apply_disabled_full.png`.
+
 ## 검증 (2026-12-03 ✍️ AI 가사만 짜기 · 캐시 v14)
 
 Playwright 390×844 라이브(`https://leanonmept.github.io/zero-tune-studio/?v=v14lyrics`, 캐시 `zero-tune-studio-v14`) —
