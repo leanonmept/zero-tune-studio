@@ -53,6 +53,8 @@
 ### 곡 상세
 
 1. **제목 · 장르 · 4단계 선택**
+   - `＋ 새 곡`은 **제목 + AI 요청 메모(선택) + 취소/만들기**만 받습니다. 장르는 다음 화면에서 한 번만 고릅니다.
+   - 입력한 요청 메모는 새 곡의 `requestNote`로 저장돼 ①의 `📝 AI 요청 메모` 칸에 그대로 채워집니다.
 2. **📝 AI 요청 메모 → 🎛 수노 세부사항 → 🤖 곡 만들어줘** — 화면의 중심.
    `어떤 곡으로 만들까요? (요청 메모)`에 한두 줄 적고, 바로 아래 **`🎛 수노 세부사항`** 칸에서
    장르 프리셋(20종) · 악기 · 보컬 · 분위기 · BPM · 스타일 프롬프트를 고른 뒤 이어서 **`🤖 곡 만들어줘`**를 누릅니다.
@@ -110,8 +112,10 @@
 | 수면·명상 연주곡 (명상·수면) | 62 | deep sleep ambient meditation, 싱잉볼·앰비언트 패드 |
 | CCM·묵상 찬양 (묵상·CCM) | 68 | Korean CCM worship |
 
-- `THEME_PRESET`이 새 곡의 테마를 프리셋에 1:1로 잇습니다 — 새 곡 시트에서 `K-POP`을 고르면
-  `style.preset = kpop`과 악기·보컬·분위기·BPM이 자동으로 채워지고, ② 수노 스타일을 열면 그 프리셋 카드가 켜져 있습니다.
+- `THEME_PRESET`이 테마를 프리셋에 1:1로 잇습니다. **`＋ 새 곡` 시트는 제목과 AI 요청 메모만 받고**(장르 칩 없음),
+  곡을 만들면 ① 요청/기획에서 테마 기본 프리셋(생활습관 → `toddler`)으로 시작합니다.
+  상세에서 프리셋을 고르면 역방향 표 `PRESET_THEME`으로 **곡 테마도 그 프리셋의 테마로 함께 바뀌고**(예: `한국어 발라드` → 테마 `발라드`),
+  제목 아래 장르 선택칸·보드 카드 장르도 같이 맞춰집니다.
 - 프리셋 그리드는 테마와 같은 순서(동요·키즈 → 팝·밴드 → 레트로 → 잔잔한 곡)의 2열 카드이고,
   390px 폭에서 카드 높이 50px·6px 안쪽 여백으로 20개를 스크롤 한 번에 훑을 수 있게 줄였습니다(360px 미만은 영어 줄 숨김).
 - 새로 쓴 악기·보컬·분위기 태그는 모두 `INST`(49)·`VOC`(20)·`MOOD`(23) 칩에 들어 있고,
@@ -184,6 +188,19 @@ Playwright 390×844 라이브(`https://leanonmept.github.io/zero-tune-studio/`) 
 스크립트: `work/zero-tune-studio-verify/live_copyright.py` · `work/zero-tune-studio-verify/copyright_test.py`.
 스크린샷: `downloads/suno-studio-verify/c2_art.png` · `c2_prompts.png` · `c2_prompts2.png` · `live_copyright_train.png` · `live_copyright_moon.png`.
 
+## 검증 (2026-12-03 새 곡 시트 단순화 · 프리셋→테마 동기화 · 캐시 v12)
+
+Playwright 390×844 라이브(`https://leanonmept.github.io/zero-tune-studio/`, 캐시 `zero-tune-studio-v12`) —
+`＋ 새 곡` 시트에 **장르 칩 0개**, 제목·`textarea` 요청 메모·`취소`/`만들기`만 있고 안내 문구는
+“제목과 만들고 싶은 느낌을 적으면, 다음 화면에서 수노 스타일을 고를 수 있어요.”로 바뀜.
+`퇴근하고 싶은 회사원` + 메모를 넣고 `만들기` → 상세가 `stage 0`으로 열리고 `#request-note`에 메모가 그대로 표시,
+🎛 수노 세부사항이 펼쳐진 채 프리셋 20종·`🤖 곡 만들어줘`가 이어짐. `한국어 발라드`를 고르면
+**`s.theme`이 `발라드`로 동기화**되고 장르 선택칸 값도 `발라드`, BPM 72·피아노/현악/드럼으로 채워짐.
+모달·보드 가로 넘침 0건(390/390)·콘솔 오류 0건·pageerror 0건.
+**API는 Playwright route 스텁 — 실제 Cloudflare KV `songs`·`meta`는 읽지도 쓰지 않았다**(GET 1회·PUT 2회 모두 스텁이 응답).
+스크립트: `work/zero-tune-newmodal-verify.py` (`local` / `live`).
+스크린샷: `downloads/suno-studio-verify/new_modal_simple.png` · `new_modal_stage0.png` · `new_modal_preset_synced.png`.
+
 ## 검증 (2026-12-03 ① 요청 화면에 수노 세부사항 배치 · 캐시 v11)
 
 Playwright 390×844 라이브(`https://leanonmept.github.io/zero-tune-studio/?v=stage0flow`, 캐시 `zero-tune-studio-v11`) —
@@ -220,7 +237,7 @@ Playwright 390×844 · API 스텁 로컬 검증 — 4단계 각각 해당 섹션
 
 Playwright 390×844 라이브(`https://leanonmept.github.io/zero-tune-studio/?v=v10verify`, 캐시 `zero-tune-studio-v10`) —
 프리셋 카드 20개(2열·10행·카드 높이 50px)가 테마 순서대로 뜨고, 20개를 차례로 눌러 **스타일 프롬프트가 프리셋 문장으로 바뀌고
-BPM·악기·보컬·분위기 칩이 함께 켜지는 것** 확인. 새 곡 시트 테마 칩 20개, `K-POP`→`kpop(118)`·`트로트`→`trot(124)`·
+BPM·악기·보컬·분위기 칩이 함께 켜지는 것** 확인. 당시 새 곡 시트의 테마 칩 20개, `K-POP`→`kpop(118)`·`트로트`→`trot(124)`·
 `영화 OST`→`cinematic(76)`·`명상·수면`→`meditation(62)`·`인디 밴드`→`indie(96)`로 **만들자마자 `style`과 ② 프리셋 카드가 맞춰짐**.
 가로 넘침 0건·콘솔 오류 0건, 쓰기(PUT) 2건은 스텁으로 막음. **검증 전/후 Cloudflare KV `songs`·`meta` 깊은 비교 동일.**
 로컬 검증은 같은 항목 + 데이터 일관성(프리셋 20 ↔ 테마 20 1:1, 새 태그가 `INST` 49·`VOC` 20·`MOOD` 23 칩에 모두 존재,

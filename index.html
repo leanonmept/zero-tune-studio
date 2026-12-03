@@ -704,9 +704,9 @@ input[type=range]{flex:1 1 auto;accent-color:var(--ink);height:4px}
   <div class="sheet" id="sheet-new" role="dialog" aria-modal="true" aria-labelledby="new-h">
     <div class="grab"></div>
     <h3 id="new-h">새 곡</h3>
-    <p class="hint">제목을 정하고 장르를 고르면, 수노 스타일 프리셋까지 그 장르로 미리 맞춰져요.</p>
-    <input id="new-title" class="field" placeholder="예) 바다 밤 발라드" maxlength="60" autocomplete="off">
-    <div class="chiprow" id="new-theme"></div>
+    <p class="hint">제목과 만들고 싶은 느낌을 적으면, 다음 화면에서 수노 스타일을 고를 수 있어요.</p>
+    <input id="new-title" class="field" placeholder="예) 퇴근하고 싶은 회사원" maxlength="60" autocomplete="off">
+    <textarea id="new-note" class="field" rows="3" maxlength="600" placeholder="어떤 노래를 만들고 싶은지 편하게 적어 주세요 (선택)"></textarea>
     <div class="sheet-actions">
       <button class="btn-ghost" data-close>취소</button>
       <button class="btn-solid" id="btn-create">만들기</button>
@@ -1043,6 +1043,12 @@ const THEME_PRESET = {
   '인디 밴드': 'indie', '포크': 'folk', '시티팝': 'citypop', '트로트': 'trot', '일렉트로닉': 'synthwave',
   '카페 BGM': 'lofi', '재즈·보사노바': 'jazz', '영화 OST': 'cinematic', '명상·수면': 'meditation', '묵상·CCM': 'ccm'
 };
+/* 프리셋 → 테마 역방향 (상세 화면에서 장르 프리셋을 고르면 곡 테마도 함께 맞춰진다) */
+const PRESET_THEME = {};
+THEMES.forEach(function (t) {
+  const k = THEME_PRESET[t.name];
+  if (k && PRESETS[k] && !PRESET_THEME[k]) PRESET_THEME[k] = t.name;
+});
 /* 프리셋 그리드 순서 = 테마 순서 (매핑에 없는 프리셋은 뒤에 붙는다) */
 const PRESET_ORDER = THEMES.map(t => THEME_PRESET[t.name]).filter(k => PRESETS[k])
   .concat(Object.keys(PRESETS).filter(k => THEMES.every(t => THEME_PRESET[t.name] !== k)));
@@ -2556,6 +2562,12 @@ function applyPreset(key) {
   const s = cur(), p = PRESETS[key];
   if (!s || !p) return;
   s.style.preset = key;
+  const themeName = PRESET_THEME[key];
+  if (themeName && s.theme !== themeName) {
+    s.theme = themeName;
+    const sel = $('#d-theme');
+    if (sel) sel.value = themeName;
+  }
   s.style.instruments = p.instruments.slice();
   s.style.vocals = p.vocals.slice();
   s.style.moods = p.moods.slice();
@@ -3144,11 +3156,6 @@ function closeSheets() {
   $('#backdrop').classList.remove('on');
   $$('.sheet').forEach(s => s.classList.remove('open'));
 }
-function renderNewThemes() {
-  $('#new-theme').innerHTML = THEMES.map(t =>
-    '<button class="chip' + (newTheme === t.name ? ' on' : '') + '" data-ntheme="' + t.name + '">' + t.name + '</button>'
-  ).join('');
-}
 function renderDataLine() {
   const when = DB.savedAt ? new Date(DB.savedAt).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '아직';
   $('#data-line').textContent = '곡 ' + DB.songs.length + '개 · 마지막 저장 ' + when + ' · 이 기기에만 저장돼요';
@@ -3279,14 +3286,8 @@ function wire() {
   $$('[data-close]').forEach(b => b.addEventListener('click', closeSheets));
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheets(); });
 
-  /* 새 동요 */
+  /* 새 곡 */
   $('#btn-new').addEventListener('click', openNewSheet);
-  $('#new-theme').addEventListener('click', function (e) {
-    const b = e.target.closest('[data-ntheme]');
-    if (!b) return;
-    newTheme = b.dataset.ntheme;
-    renderNewThemes();
-  });
   $('#btn-create').addEventListener('click', createSong);
   $('#new-title').addEventListener('keydown', function (e) { if (e.key === 'Enter') createSong(); });
 
@@ -3567,15 +3568,17 @@ function wire() {
 }
 
 function openNewSheet() {
-  newTheme = '생활습관';
   $('#new-title').value = '';
-  renderNewThemes();
+  $('#new-note').value = '';
   openSheet('#sheet-new');
   setTimeout(function () { $('#new-title').focus(); }, 280);
 }
 function createSong() {
   const title = ($('#new-title').value || '').trim() || '새 곡';
+  const note = ($('#new-note').value || '').trim().slice(0, 600);
+  /* 장르는 다음 화면(① 요청/기획)의 수노 세부사항에서 한 번만 고른다 */
   const s = makeSong(title, newTheme);
+  s.requestNote = note;
   DB.songs.unshift(s);
   save();
   closeSheets();
