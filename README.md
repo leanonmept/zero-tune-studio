@@ -230,6 +230,21 @@ Playwright 390×844 라이브(`https://leanonmept.github.io/zero-tune-studio/`) 
 스크립트: `work/zero-tune-studio-verify/live_copyright.py` · `work/zero-tune-studio-verify/copyright_test.py`.
 스크린샷: `downloads/suno-studio-verify/c2_art.png` · `c2_prompts.png` · `c2_prompts2.png` · `live_copyright_train.png` · `live_copyright_moon.png`.
 
+## 검증 (2026-12-04 발라드 프리셋 모던 톤 · 캐시 v16)
+
+Playwright 390×844 라이브(`https://leanonmept.github.io/zero-tune-studio/?v=v16modern`, 캐시 `zero-tune-studio-v16`) —
+`한국어 발라드` 카드가 `modern Korean K-indie ballad`로 바뀌고, 누르면 스타일 프롬프트가
+**`modern Korean K-indie ballad, contemporary K-pop ballad, clean modern production, no trot, warm male vocal, grand piano, soft strings, subtle drums, 72 BPM, clear Korean pronunciation`(183자)**로 교체됨.
+BPM 72·피아노/현악/라이트 드럼·감성/부드러움 칩·테마 `발라드` 동기화 그대로.
+`어쿠스틱 포크`(156자)·`CCM·묵상 찬양`(155자)·`인디 팝·밴드`(163자)도 같은 모던 톤(`no trot` 포함, 모두 200자 이내),
+`신나는 트로트` 프롬프트는 기존 그대로(의도된 장르)·`no trot` 없음.
+발라드에 일렉 기타를 더해 프리셋 기본값이 깨진 경로(199자)에서도 `no trot`·`clean modern production`이 남고 200자 이내,
+프리셋 34장을 차례로 눌러 회귀 없음(200자 초과는 기존 `toddler` 215자뿐), 새로고침 뒤에도 스타일 유지.
+모든 화면 가로 넘침 0건(390/390)·콘솔 오류 0건·pageerror 0건.
+**API 쓰기(PUT 3건)는 모두 Playwright route 스텁 — 검증 전/후 Cloudflare KV `songs` 7곡·`meta`(휴지통 4곡) 깊은 비교 동일.**
+스크립트: `work/zero-tune-studio-verify/ballad_modern_verify.py` (`local` / `live`).
+스크린샷: `downloads/suno-studio-verify/ballad_modern_prompt.png` · `ballad_modern_grid.png`.
+
 ## 검증 (2026-12-03 🎤 새 가사 적용 Cover·새 멜로디 · 캐시 v15)
 
 Playwright 390×844 라이브(`https://leanonmept.github.io/zero-tune-studio/?v=v15apply`, 캐시 `zero-tune-studio-v15`) —
