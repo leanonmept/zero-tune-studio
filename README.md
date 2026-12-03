@@ -210,6 +210,23 @@ Playwright 390×844 라이브(`https://leanonmept.github.io/zero-tune-studio/`) 
 스크립트: `work/zero-tune-studio-verify/live_copyright.py` · `work/zero-tune-studio-verify/copyright_test.py`.
 스크린샷: `downloads/suno-studio-verify/c2_art.png` · `c2_prompts.png` · `c2_prompts2.png` · `live_copyright_train.png` · `live_copyright_moon.png`.
 
+## 검증 (2026-12-03 장르 프리셋 34종 · 카테고리 필터 · ⭐ 내 프리셋 · 캐시 v13)
+
+Playwright 390×844 라이브(`https://leanonmept.github.io/zero-tune-studio/?v=v13presets`, 캐시 `zero-tune-studio-v13`) —
+🎛 수노 세부사항의 프리셋 그리드가 **34장(2열·17행, 카드 높이 50px)**으로 뜨고, 상단 필터 칩이
+`전체 34 · 동요 5 · 대중가요 21 · 연주·OST 8 · ⭐ 내 프리셋 0`처럼 개수를 함께 보여 줌.
+34장을 차례로 눌러 **스타일 프롬프트가 그 프리셋 문장으로 바뀌고(새 14종 모두 200자 이내) BPM·악기·보컬·분위기 칩이 함께 켜지는 것** 확인
+(`toddler` 215자는 기존 그대로 — 카운터가 ‘앞 200자’로 안내).
+필터를 누르면 5·21·8·34장으로 정확히 줄고, 모든 상태에서 가로 넘침 0건(390/390)·콘솔 오류 0건.
+`한국어 발라드` + 일렉 기타 + BPM 112 → `⭐ 현재 스타일을 내 프리셋으로 저장` → 이름 시트에 `나만의 발라드` →
+`localStorage` `zts_custom_presets_v1`에 악기 4·보컬 1·분위기 2·112 BPM·기준 장르 `ballad`·테마 `발라드`로 저장되고
+그리드 맨 앞 카드로 표시됨. `영화 OST`를 고른 뒤 그 카드를 누르면 **BPM 112·일렉 기타가 포함된 스타일과 테마 `발라드`가 그대로 복원**.
+`×`로 삭제하면 카드·저장소에서 사라지고 빈 상태 안내가 뜸(5초 `실행 취소` 토스트).
+새로고침 뒤에도 내 프리셋이 남아 있고, 다른 곡(`치카치카 양치송`)에 적용하면 테마까지 `트랩·강렬한 힙합`으로 맞춰짐.
+**API 쓰기(PUT 3건)는 모두 Playwright route 스텁 — 검증 전/후 Cloudflare KV `songs` 6곡·`meta`(휴지통 4곡) 깊은 비교 동일.**
+스크립트: `work/zero-tune-studio-verify/presets34_verify.py` · `presets34_extra.py`.
+스크린샷: `downloads/suno-studio-verify/presets_34_and_custom.png` · `presets_custom_save_sheet.png` · `presets_34_new_genres.png` · `presets_custom_empty.png`.
+
 ## 검증 (2026-12-03 새 곡 시트 단순화 · 프리셋→테마 동기화 · 캐시 v12)
 
 Playwright 390×844 라이브(`https://leanonmept.github.io/zero-tune-studio/`, 캐시 `zero-tune-studio-v12`) —
