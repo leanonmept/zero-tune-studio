@@ -17,7 +17,7 @@
 |---|---|
 | `index.html` | 앱 전체 (화면·스타일·로직 포함, 단일 파일) |
 | `manifest.json` | PWA 매니페스트 (홈 화면 추가용) |
-| `sw.js` | 서비스 워커 — 오프라인 캐시 (`zero-tune-studio-v15`) |
+| `sw.js` | 서비스 워커 — 오프라인 캐시 (`zero-tune-studio-v16`) |
 | `icon-192.png` / `icon-512.png` | 앱 아이콘 |
 | `apple-touch-icon.png` | iOS 홈 화면 아이콘 |
 
@@ -111,12 +111,12 @@
 | 동물·자연 동요 (자연·동물) | 100 | animal & nature kids song |
 | 포근한 자장가 (자장가) | 72 | Korean lullaby |
 | K-POP 댄스 (K-POP) | 118 | Korean K-pop dance-pop, 신스 리드·전자 드럼·단체 보컬 |
-| 한국어 발라드 (발라드) | 72 | Korean ballad, 피아노·현악·감성 보컬 |
+| 한국어 발라드 (발라드) | 72 | modern Korean K-indie ballad, contemporary K-pop ballad, clean modern production, **no trot**, 피아노·현악·감성 보컬 |
 | R&B·소울 (R&B·소울) | 84 | Korean R&B soul, 일렉트릭 피아노·핑거 스냅 |
 | 감성 힙합 (감성 힙합) | 90 | Korean melodic hip-hop, 붐뱁 드럼·로파이 피아노 루프 |
 | 청량 모던 록 (모던 록) | 138 | Korean modern pop rock, 디스토션 기타·함성 보컬 |
-| 인디 팝·밴드 (인디 밴드) | 96 | Korean indie pop band, 쟁글 기타·빈티지 오르간 |
-| 어쿠스틱 포크 (포크) | 100 | Korean acoustic folk, 핑거스타일 기타·하모니카 |
+| 인디 팝·밴드 (인디 밴드) | 96 | modern Korean indie pop band, clean modern production, **no trot**, 쟁글 기타·빈티지 오르간 |
+| 어쿠스틱 포크 (포크) | 100 | modern Korean K-indie acoustic folk, clean warm production, **no trot**, 핑거스타일 기타·하모니카 |
 | 시티팝 (시티팝) | 108 | Korean city pop |
 | 신나는 트로트 (트로트) | 124 | upbeat Korean trot, 브라스 섹션·비브라토 보컬 |
 | 신스웨이브·일렉트로 (일렉트로닉) | 108 | retro synthwave electronic, 아날로그 신스·게이트 드럼 |
@@ -124,7 +124,7 @@
 | 재즈·보사노바 (재즈·보사노바) | 92 | acoustic jazz and bossa nova, 업라이트 베이스·비브라폰 |
 | 영화 OST·오케스트라 (영화 OST) | 76 | cinematic orchestral score, 오케스트라·팀파니·프렌치 호른 |
 | 수면·명상 연주곡 (명상·수면) | 62 | deep sleep ambient meditation, 싱잉볼·앰비언트 패드 |
-| CCM·묵상 찬양 (묵상·CCM) | 68 | Korean CCM worship |
+| CCM·묵상 찬양 (묵상·CCM) | 68 | modern Korean CCM worship, contemporary K-pop ballad feel, clean modern production, **no trot** |
 | 디스코·펑크 (디스코·펑크) | 116 | Korean disco funk, 클라비넷·펑크 기타·브라스 |
 | 애니송·하이텐션 (애니송·하이텐션) | 164 | Korean anime opening song, 신스 리드·디스토션 기타 |
 | 컨트리·로드트립 (컨트리·로드트립) | 108 | Korean country road trip song, 페달 스틸·밴조·하모니카 |
