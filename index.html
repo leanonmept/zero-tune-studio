@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>제로튠스튜디오 — 가사·스타일 → 수노 → 멀티영상 → 유튜브</title>
-<meta name="description" content="수노(Suno)로 동요부터 K-POP·힙합·록·재즈·트로트·영화 OST까지 20가지 장르 — 가사·스타일 프롬프트, Flow 멀티 장면 영상, 유튜브 업로드 체크를 한 곳에서 관리하는 제작 보드">
+<meta name="description" content="수노(Suno)로 동요부터 K-POP·힙합·록·재즈·트로트·영화 OST까지 34가지 장르 — 가사·스타일 프롬프트, Flow 멀티 장면 영상, 유튜브 업로드 체크를 한 곳에서 관리하는 제작 보드">
 <meta name="theme-color" content="#f6f7fb">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -307,6 +307,27 @@ textarea.field{resize:vertical}
 .preset span{font-size:9px;color:var(--ink4);line-height:1.3;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical}
 .preset.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 @media (max-width:359px){.preset-grid{gap:6px}.preset{padding:7px 8px}.preset b{font-size:11px}.preset span{display:none}}
+/* 프리셋 카테고리 필터 · ⭐ 내 프리셋 */
+.preset-count{display:inline-block;font-size:10px;font-weight:800;color:var(--ink3);background:var(--soft);border-radius:999px;padding:2px 7px;margin-left:4px;vertical-align:1px;letter-spacing:0}
+.preset-cats{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 9px}
+.pcat{flex:0 0 auto;height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink3);font-size:10.5px;font-weight:800;letter-spacing:-.2px;display:inline-flex;align-items:center;gap:4px}
+.pcat .n{font-size:9.5px;font-weight:700;color:var(--ink4)}
+.pcat.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.pcat.on .n{color:rgba(255,255,255,.66)}
+.preset-mine{padding:0;display:block;position:relative}
+.preset-mine .preset-main{display:flex;flex-direction:column;justify-content:center;gap:2px;width:100%;min-height:50px;padding:8px 22px 8px 10px;border:0;border-radius:11px;background:transparent;text-align:left}
+.preset-mine.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--accent-soft)}
+.preset-del{position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink3);font-size:11px;line-height:1;display:grid;place-items:center;padding:0}
+.preset-del:active{background:var(--bad-soft);border-color:var(--bad-line);color:var(--bad)}
+.preset-save{margin-top:10px;width:100%;min-height:42px;border-radius:11px;border:1px dashed var(--accent-line);background:var(--accent-soft);color:var(--accent);font-size:11.5px;font-weight:800;letter-spacing:-.2px}
+.preset-save:active{background:#E4E7FD}
+.preset-empty{margin:2px 0 0;font-size:11px;color:var(--ink4);text-align:center;line-height:1.5;letter-spacing:-.1px}
+.preset-empty[hidden]{display:none}
+.preset-preview{background:#FAFBFD;border:1px solid var(--line);border-radius:11px;padding:10px 11px}
+.pp-row{display:flex;align-items:flex-start;gap:8px;font-size:11px;line-height:1.5}
+.pp-row+.pp-row{margin-top:5px}
+.pp-row span{flex:0 0 34px;color:var(--ink4);font-weight:700}
+.pp-row b{flex:1 1 auto;min-width:0;color:var(--ink2);font-weight:600;word-break:keep-all}
 .bpm-row{display:flex;align-items:center;gap:10px;margin:14px 0 10px}
 .bpm-label{font-size:11.5px;font-weight:700;color:var(--ink3)}
 .bpm-val{font-size:13px;font-weight:800;color:var(--ink);min-width:34px;text-align:right}
@@ -520,9 +541,14 @@ input[type=range]{flex:1 1 auto;accent-color:var(--ink);height:4px}
       </button>
       <div class="ask-details open" id="ask-details">
         <div class="card">
-          <h2 class="card-h">장르 프리셋</h2>
+          <div class="row-between" style="margin-bottom:4px">
+            <h2 class="card-h" style="margin:0">장르 프리셋 <span class="preset-count" id="preset-count">34종</span></h2>
+          </div>
           <p class="hint">하나를 고르면 악기·보컬·BPM·분위기가 한 번에 맞춰져요.</p>
+          <div class="preset-cats" id="preset-cats" role="group" aria-label="프리셋 카테고리"></div>
           <div class="preset-grid" id="preset-grid"></div>
+          <p class="preset-empty" id="preset-empty" hidden>아직 내 프리셋이 없어요 · 아래 ⭐ 버튼으로 지금 스타일을 저장해 보세요</p>
+          <button type="button" class="preset-save" id="btn-save-preset">⭐ 현재 스타일을 내 프리셋으로 저장</button>
         </div>
         <div class="card">
           <h2 class="card-h">악기</h2>
@@ -799,6 +825,19 @@ input[type=range]{flex:1 1 auto;accent-color:var(--ink);height:4px}
     </div>
   </div>
 
+  <!-- ================= 내 프리셋 이름 짓기 ================= -->
+  <div class="sheet" id="sheet-preset" role="dialog" aria-modal="true" aria-labelledby="preset-h">
+    <div class="grab"></div>
+    <h3 id="preset-h">⭐ 내 프리셋으로 저장</h3>
+    <p class="hint">지금 고른 악기·보컬·분위기·BPM을 내 이름으로 저장해 두면 다음에 한 번에 불러올 수 있어요.</p>
+    <input id="preset-name" class="field" maxlength="24" placeholder="예) 밤 드라이브 어쿠스틱" autocomplete="off" enterkeyhint="done">
+    <div class="preset-preview" id="preset-preview"></div>
+    <div class="sheet-actions">
+      <button class="btn-ghost" data-close>취소</button>
+      <button class="btn-solid" id="btn-preset-save">저장</button>
+    </div>
+  </div>
+
 </div>
 
 <div id="backdrop"></div>
@@ -856,7 +895,21 @@ const THEMES = [
   { name: '재즈·보사노바', desc: '카페에 어울리는 어쿠스틱 재즈·보사노바예요.',  tag: '재즈' },
   { name: '영화 OST', desc: '장면이 그려지는 웅장한 오케스트라 곡이에요.',     tag: '영화OST' },
   { name: '명상·수면', desc: '잠들기 전 틀어 두는 잔잔한 명상 연주곡이에요.',    tag: '명상음악' },
-  { name: '묵상·CCM', desc: '조용히 마음을 가라앉히는 묵상·찬양 곡이에요.',     tag: 'CCM' }
+  { name: '묵상·CCM', desc: '조용히 마음을 가라앉히는 묵상·찬양 곡이에요.',     tag: 'CCM' },
+  { name: '디스코·펑크', desc: '복고 디스코 볼빛 아래 춤추는 펑키한 곡이에요.', tag: '디스코' },
+  { name: '애니송·하이텐션', desc: '오프닝처럼 가슴 뛰는 하이텐션 곡이에요.', tag: '애니송' },
+  { name: '컨트리·로드트립', desc: '차창 밖 풍경이 흐르는 컨트리 곡이에요.', tag: '컨트리' },
+  { name: '레게·트로피컬', desc: '여유롭게 흔들리는 트로피컬 레게예요.', tag: '레게' },
+  { name: '라틴·살사', desc: '열정적으로 춤추고 싶은 살사 곡이에요.', tag: '라틴' },
+  { name: '하드록', desc: '기타 리프가 강렬한 하드록이에요.', tag: '하드록' },
+  { name: '드림팝·슈게이즈', desc: '안개처럼 몽환적인 기타 사운드 곡이에요.', tag: '드림팝' },
+  { name: '아프로비트', desc: '아프리카 리듬의 그루비한 곡이에요.', tag: '아프로비트' },
+  { name: '트랩·강렬한 힙합', desc: '먹먹한 808 베이스의 강렬한 힙합이에요.', tag: '트랩' },
+  { name: '국악 퓨전', desc: '가야금·대금 위에 현대 편곡을 얹은 곡이에요.', tag: '국악퓨전' },
+  { name: '크리스마스 캐럴', desc: '겨울에 어울리는 포근한 캐럴이에요.', tag: '캐럴' },
+  { name: '뮤지컬·극장 OST', desc: '무대 위 장면이 그려지는 뮤지컬 넘버예요.', tag: '뮤지컬' },
+  { name: '클래식 피아노', desc: '콘서트홀 피아노 솔로 연주곡이에요.', tag: '클래식피아노' },
+  { name: '8비트 게임 BGM', desc: '옛 게임기에서 흘러나올 법한 칩튠이에요.', tag: '칩튠' }
 ];
 const FILTERS = [
   { v: 'all', label: '전체' },
@@ -1034,6 +1087,118 @@ const PRESETS = {
     moods: ['calm', 'peaceful', 'dreamy'],
     tail: 'slow breathing pace, soft drone, no drums',
     prompt: 'deep sleep ambient meditation, instrumental no vocals, ambient pad, singing bowl, piano, gentle rain, calm and peaceful, 62 BPM, slow breathing pace'
+  },
+  disco: {
+    label: '디스코·펑크', en: 'Korean disco funk', bpm: 116,
+    instruments: ['clavinet', 'funk guitar', 'synth bass', 'brass section', 'live drums'],
+    vocals: ['powerful female vocal', 'layered group vocals'],
+    moods: ['funky', 'energetic'],
+    tail: 'four-on-the-floor groove, hand claps',
+    prompt: 'Korean disco funk, powerful female vocal with layered group vocals, clavinet, funk guitar, synth bass, brass section, live drums, funky and energetic, 116 BPM, four-on-the-floor groove'
+  },
+  anisong: {
+    label: '애니송·하이텐션', en: 'Korean anime opening song', bpm: 164,
+    instruments: ['punchy synth lead', 'distorted electric guitar', 'electronic drums', 'synth bass'],
+    vocals: ['high-pitched female vocal', 'layered group vocals'],
+    moods: ['uplifting', 'youthful', 'hopeful'],
+    tail: 'high-tension chorus, big final hook',
+    prompt: 'Korean anime opening song, high-pitched female vocal with layered group vocals, punchy synth lead, distorted electric guitar, electronic drums, synth bass, uplifting, 164 BPM, high-tension chorus'
+  },
+  country: {
+    label: '컨트리·로드트립', en: 'Korean country road trip song', bpm: 108,
+    instruments: ['acoustic guitar', 'pedal steel guitar', 'banjo', 'harmonica', 'brushed drums', 'warm bass'],
+    vocals: ['twangy male vocal', 'female harmony'],
+    moods: ['warm', 'nostalgic'],
+    tail: 'open road feel, easy rolling groove',
+    prompt: 'Korean country road trip song, twangy male vocal with female harmony, acoustic guitar, pedal steel guitar, banjo, harmonica, brushed drums, warm and nostalgic, 108 BPM, open road feel'
+  },
+  reggae: {
+    label: '레게·트로피컬', en: 'Korean tropical reggae', bpm: 78,
+    instruments: ['skank guitar', 'warm bass', 'brushed drums', 'steel drum', 'brass section'],
+    vocals: ['laid-back male vocal', 'female harmony'],
+    moods: ['relaxed', 'warm'],
+    tail: 'offbeat island groove, gentle skank rhythm',
+    prompt: 'Korean tropical reggae, laid-back male vocal with female harmony, skank guitar, warm bass, brushed drums, steel drum, brass section, relaxed and warm, 78 BPM, offbeat island groove'
+  },
+  latin: {
+    label: '라틴·살사', en: 'Latin salsa', bpm: 96,
+    instruments: ['nylon guitar', 'congas', 'brass section', 'piano', 'upright bass'],
+    vocals: ['passionate female vocal', 'warm male vocal'],
+    moods: ['passionate', 'groovy'],
+    tail: 'clave rhythm, hot horn section',
+    prompt: 'Latin salsa, passionate female vocal with warm male vocal, nylon guitar, congas, brass section, piano, upright bass, passionate and groovy, 96 BPM, clave rhythm, hot horns'
+  },
+  hardrock: {
+    label: '하드록', en: 'Korean hard rock', bpm: 148,
+    instruments: ['distorted electric guitar', 'driving bass', 'live drums', 'double kick drums'],
+    vocals: ['gritty male vocal', 'gang vocals'],
+    moods: ['aggressive', 'intense'],
+    tail: 'heavy guitar riffs, powerful drum fills',
+    prompt: 'Korean hard rock, gritty male vocal with gang vocals, distorted electric guitar, driving bass, live drums, double kick drums, aggressive and intense, 148 BPM, heavy guitar riffs'
+  },
+  dreampop: {
+    label: '드림팝·슈게이즈', en: 'dream pop shoegaze', bpm: 92,
+    instruments: ['reverb guitar', 'synth bass', 'gated drums', 'ambient pad', 'soft strings'],
+    vocals: ['airy female vocal'],
+    moods: ['hazy', 'dreamy'],
+    tail: 'washed-out reverb, floating wall of sound',
+    prompt: 'dream pop shoegaze, airy female vocal, reverb guitar, synth bass, gated drums, ambient pad, soft strings, hazy and dreamy, 92 BPM, washed-out wall of sound'
+  },
+  afrobeats: {
+    label: '아프로비트', en: 'afrobeats', bpm: 104,
+    instruments: ['log drum', 'congas', 'warm bass', 'electronic drums', 'ukulele'],
+    vocals: ['smooth male vocal', 'call and response vocals'],
+    moods: ['groovy', 'bright'],
+    tail: 'bouncy afrobeats percussion, danceable groove',
+    prompt: 'afrobeats, smooth male vocal with call and response vocals, log drum, congas, warm bass, electronic drums, ukulele, groovy and bright, 104 BPM, bouncy danceable percussion'
+  },
+  trap: {
+    label: '트랩·강렬한 힙합', en: 'dark trap hip-hop', bpm: 74,
+    instruments: ['808 bass', 'dark piano', 'electronic drums', 'punchy synth lead'],
+    vocals: ['autotuned rap vocal', 'soft female hook'],
+    moods: ['dark', 'intense'],
+    tail: 'rolling 808s, skittering hi-hats',
+    prompt: 'dark trap hip-hop, autotuned rap vocal with soft female hook, 808 bass, dark piano, electronic drums, punchy synth lead, dark and intense, 74 BPM, rolling 808s, skittering hi-hats'
+  },
+  gugak: {
+    label: '국악 퓨전', en: 'Korean gugak fusion', bpm: 84,
+    instruments: ['gayageum', 'daegeum', 'janggu', 'ambient pad', 'soft strings'],
+    vocals: ['pansori style vocal', 'warm female vocal'],
+    moods: ['elegant', 'emotional'],
+    tail: 'traditional Korean melody over a modern arrangement',
+    prompt: 'Korean gugak fusion, pansori style vocal with warm female vocal, gayageum, daegeum, janggu, ambient pad, soft strings, elegant and emotional, 84 BPM, traditional Korean melody'
+  },
+  carol: {
+    label: '크리스마스 캐럴', en: 'Korean Christmas carol', bpm: 104,
+    instruments: ['sleigh bells', 'piano', 'soft strings', 'brass section', 'hand claps'],
+    vocals: ['warm mixed choir', 'kids choir'],
+    moods: ['festive', 'warm'],
+    tail: 'jingling bells, cheerful holiday singalong, clear Korean pronunciation',
+    prompt: 'Korean Christmas carol, warm mixed choir with kids choir, sleigh bells, piano, soft strings, brass section, hand claps, festive and warm, 104 BPM, cheerful holiday singalong'
+  },
+  musical: {
+    label: '뮤지컬·극장 OST', en: 'musical theatre show tune', bpm: 96,
+    instruments: ['orchestra', 'grand piano', 'brass section', 'soft strings', 'timpani'],
+    vocals: ['broadway belting vocal', 'chorus ensemble'],
+    moods: ['dramatic', 'hopeful'],
+    tail: 'big stage finale, sweeping key change',
+    prompt: 'musical theatre show tune, broadway belting vocal with chorus ensemble, orchestra, grand piano, brass section, soft strings, timpani, dramatic and hopeful, 96 BPM, big stage finale'
+  },
+  classical_piano: {
+    label: '클래식 피아노 솔로', en: 'classical solo piano', bpm: 66,
+    instruments: ['grand piano', 'soft strings'],
+    vocals: ['no vocals (instrumental)'],
+    moods: ['romantic', 'tender'],
+    tail: 'expressive rubato, concert hall reverb',
+    prompt: 'classical solo piano, instrumental no vocals, grand piano with soft strings, romantic and tender, 66 BPM, expressive rubato, concert hall reverb'
+  },
+  chiptune: {
+    label: '8비트 게임 BGM', en: '8-bit chiptune game music', bpm: 140,
+    instruments: ['square wave lead', 'arpeggio synth', 'synth bass', 'drum machine'],
+    vocals: ['no vocals (instrumental)'],
+    moods: ['playful', 'retro'],
+    tail: 'looping stage theme, 8-bit pulse waves',
+    prompt: '8-bit chiptune game music, instrumental no vocals, square wave lead, arpeggio synth, synth bass, drum machine, playful and retro, 140 BPM, looping video game stage theme'
   }
 };
 /* 테마 → 수노 프리셋 대응 (새 곡을 만들면 이 프리셋으로 시작) */
@@ -1041,7 +1206,11 @@ const THEME_PRESET = {
   '생활습관': 'toddler', '학습': 'learn', '율동': 'dance', '자연·동물': 'nature', '자장가': 'lullaby',
   'K-POP': 'kpop', '발라드': 'ballad', 'R&B·소울': 'rnb', '감성 힙합': 'hiphop', '모던 록': 'rock',
   '인디 밴드': 'indie', '포크': 'folk', '시티팝': 'citypop', '트로트': 'trot', '일렉트로닉': 'synthwave',
-  '카페 BGM': 'lofi', '재즈·보사노바': 'jazz', '영화 OST': 'cinematic', '명상·수면': 'meditation', '묵상·CCM': 'ccm'
+  '카페 BGM': 'lofi', '재즈·보사노바': 'jazz', '영화 OST': 'cinematic', '명상·수면': 'meditation', '묵상·CCM': 'ccm',
+  '디스코·펑크': 'disco', '애니송·하이텐션': 'anisong', '컨트리·로드트립': 'country', '레게·트로피컬': 'reggae',
+  '라틴·살사': 'latin', '하드록': 'hardrock', '드림팝·슈게이즈': 'dreampop', '아프로비트': 'afrobeats',
+  '트랩·강렬한 힙합': 'trap', '국악 퓨전': 'gugak', '크리스마스 캐럴': 'carol', '뮤지컬·극장 OST': 'musical',
+  '클래식 피아노': 'classical_piano', '8비트 게임 BGM': 'chiptune'
 };
 /* 프리셋 → 테마 역방향 (상세 화면에서 장르 프리셋을 고르면 곡 테마도 함께 맞춰진다) */
 const PRESET_THEME = {};
@@ -1052,6 +1221,62 @@ THEMES.forEach(function (t) {
 /* 프리셋 그리드 순서 = 테마 순서 (매핑에 없는 프리셋은 뒤에 붙는다) */
 const PRESET_ORDER = THEMES.map(t => THEME_PRESET[t.name]).filter(k => PRESETS[k])
   .concat(Object.keys(PRESETS).filter(k => THEMES.every(t => THEME_PRESET[t.name] !== k)));
+/* 프리셋 카테고리 — 🎛 세부사항 프리셋 영역 상단의 필터 칩(전체·동요·대중가요·연주·OST·⭐ 내 프리셋) */
+const PRESET_CAT = {
+  toddler: 'kids', dance: 'kids', learn: 'kids', nature: 'kids', lullaby: 'kids',
+  kpop: 'pop', ballad: 'pop', rnb: 'pop', hiphop: 'pop', rock: 'pop', indie: 'pop', folk: 'pop',
+  citypop: 'pop', trot: 'pop', synthwave: 'pop', disco: 'pop', anisong: 'pop', country: 'pop', gugak: 'pop',
+  reggae: 'pop', latin: 'pop', hardrock: 'pop', dreampop: 'pop', afrobeats: 'pop', trap: 'pop', carol: 'pop',
+  lofi: 'inst', jazz: 'inst', cinematic: 'inst', meditation: 'inst', ccm: 'inst',
+  musical: 'inst', classical_piano: 'inst', chiptune: 'inst'
+};
+const PRESET_FILTERS = [
+  { v: 'all', label: '전체' },
+  { v: 'kids', label: '동요' },
+  { v: 'pop', label: '대중가요' },
+  { v: 'inst', label: '연주·OST' },
+  { v: 'mine', label: '⭐ 내 프리셋' }
+];
+/* ---------- ⭐ 내 프리셋 (이 기기에만 저장 · 로컬 저장소 zts_custom_presets_v1) ---------- */
+const CUSTOM_KEY = 'zts_custom_presets_v1';
+const CUSTOM_MAX = 20;
+let CUSTOM = [];
+function customId() { return 'cp' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
+function normalizeCustomPreset(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const name = String(raw.name == null ? '' : raw.name).trim().slice(0, 24);
+  if (!name) return null;
+  const list = v => (Array.isArray(v) ? v.filter(x => typeof x === 'string' && x) : []).slice(0, 8);
+  return {
+    id: String(raw.id || customId()),
+    name: name,
+    preset: PRESETS[raw.preset] ? raw.preset : '',
+    theme: THEMES.some(t => t.name === raw.theme) ? raw.theme : '',
+    instruments: list(raw.instruments).slice(0, 6),
+    vocals: list(raw.vocals).slice(0, 3),
+    moods: list(raw.moods).slice(0, 4),
+    bpm: Math.max(60, Math.min(160, Number(raw.bpm) || 100)),
+    createdAt: Number(raw.createdAt) || Date.now()
+  };
+}
+function loadCustomPresets() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(CUSTOM_KEY) || '[]');
+    CUSTOM = (Array.isArray(raw) ? raw : []).map(normalizeCustomPreset).filter(Boolean).slice(0, CUSTOM_MAX);
+  } catch (e) { CUSTOM = []; }
+  return CUSTOM;
+}
+function saveCustomPresets() {
+  try { localStorage.setItem(CUSTOM_KEY, JSON.stringify(CUSTOM)); return true; }
+  catch (e) { toast('내 프리셋을 이 기기에 저장하지 못했어요'); return false; }
+}
+function sameTagSet(a, b) {
+  return a.length === b.length && a.every(v => b.indexOf(v) >= 0);
+}
+function customPresetMatches(cp, st) {
+  return !!cp && !!st && st.bpm === cp.bpm && sameTagSet(st.instruments, cp.instruments) &&
+    sameTagSet(st.vocals, cp.vocals) && sameTagSet(st.moods, cp.moods);
+}
 function presetForTheme(theme) {
   return THEME_PRESET[theme] && PRESETS[THEME_PRESET[theme]] ? THEME_PRESET[theme] : 'toddler';
 }
@@ -1076,7 +1301,13 @@ const INST = [
   ['soft strings','부드러운 현악'], ['orchestra','오케스트라'], ['timpani','팀파니'], ['singing bowl','싱잉볼'],
   ['brass section','브라스 섹션'], ['brass stabs','브라스 스탭'], ['saxophone','색소폰'], ['french horn','프렌치 호른'],
   ['flute','플루트'], ['harmonica','하모니카'], ['vibraphone','비브라폰'], ['ambient pad','앰비언트 패드'],
-  ['lo-fi piano loop','로파이 피아노 루프']
+  ['lo-fi piano loop','로파이 피아노 루프'],
+  ['grand piano','그랜드 피아노'], ['clavinet','클라비넷'], ['square wave lead','사각파 리드'],
+  ['dark piano','어두운 피아노'], ['reverb guitar','리버브 기타'], ['skank guitar','스캥크 기타'],
+  ['pedal steel guitar','페달 스틸 기타'], ['banjo','밴조'], ['nylon guitar','나일론 기타'],
+  ['808 bass','808 베이스'], ['log drum','로그 드럼'], ['congas','콩가'],
+  ['double kick drums','더블 킥 드럼'], ['sleigh bells','썰매 방울'], ['steel drum','스틸 드럼'],
+  ['gayageum','가야금'], ['daegeum','대금'], ['janggu','장구']
 ];
 const VOC = [
   ['cute childlike vocal','귀여운 아이 목소리'], ['kids choir','아이 합창'], ['warm female vocal','따뜻한 여성 보컬'],
@@ -1086,14 +1317,23 @@ const VOC = [
   ['passionate male vocal','열정적인 남성 보컬'], ['vibrato male vocal','비브라토 남성 보컬'],
   ['melodic rap vocal','멜로딕 랩'], ['female harmony','여성 화음'], ['layered group vocals','겹친 단체 보컬'],
   ['gang vocals','다 같이 외치는 함성'], ['soft female hook','부드러운 여성 훅'],
-  ['adult & kid duet','어른+아이 듀엣'], ['humming','허밍'], ['no vocals (instrumental)','연주곡(보컬 없음)']
+  ['adult & kid duet','어른+아이 듀엣'], ['humming','허밍'], ['no vocals (instrumental)','연주곡(보컬 없음)'],
+  ['warm mixed choir','따뜻한 혼성 합창'], ['broadway belting vocal','브로드웨이 벨팅'],
+  ['chorus ensemble','합창 앙상블'], ['pansori style vocal','판소리풍 국악 보컬'],
+  ['twangy male vocal','트웽 남성 보컬'], ['laid-back male vocal','여유로운 남성 보컬'],
+  ['gritty male vocal','거친 남성 보컬'], ['airy female vocal','가느다란 여성 보컬'],
+  ['high-pitched female vocal','하이톤 여성 보컬'], ['passionate female vocal','열정적인 여성 보컬'],
+  ['autotuned rap vocal','오토튠 랩'], ['call and response vocals','주고받는 보컬']
 ];
 const MOOD = [
   ['bright','밝은'], ['cute','귀여운'], ['cozy','포근한'], ['energetic','신나는'], ['upbeat','흥겨운'],
   ['cheerful','명랑한'], ['confident','자신감 있는'], ['playful','장난스러운'], ['youthful','청량한'], ['uplifting','들뜨는'],
   ['dreamy','몽환적'], ['warm','따뜻한'], ['emotional','감성적인'], ['tender','다정한'], ['nostalgic','그리운'],
   ['introspective','사색적인'], ['groovy','그루비한'], ['calm','차분한'], ['peaceful','평화로운'], ['reverent','경건한'],
-  ['sophisticated','세련된'], ['retro','레트로'], ['epic','웅장한']
+  ['sophisticated','세련된'], ['retro','레트로'], ['epic','웅장한'],
+  ['funky','펑키한'], ['dramatic','극적인'], ['elegant','우아한'], ['romantic','낭만적인'],
+  ['festive','축제 같은'], ['relaxed','여유로운'], ['passionate','열정적인'], ['aggressive','거친'],
+  ['hazy','몽글몽글한'], ['hopeful','가슴 버찬'], ['dark','어두운'], ['intense','강렬한']
 ];
 
 /* ---------- Flow 화풍 / 장면 칩 ---------- */
@@ -1255,7 +1495,7 @@ function sampleSongs() {
 
 /* ---------- 상태 ---------- */
 let DB = { version: 2, songs: [], meta: {}, savedAt: null };
-const ui = { view: 'board', filter: 'all', q: '', songId: null, step: 0 };
+const ui = { view: 'board', filter: 'all', q: '', songId: null, step: 0, presetCat: 'all' };
 let newTheme = '생활습관';
 let saveTimer = null;
 let toastTimer = null;
@@ -2532,14 +2772,65 @@ function updateLyricCount() {
 function chipHTML(val, label, on, attr) {
   return '<button class="chip' + (on ? ' on' : '') + '" data-' + attr + '="' + esc(val) + '" aria-pressed="' + !!on + '">' + esc(label) + '</button>';
 }
+/* ⭐ 내 프리셋 카드 — 탭하면 적용, × 로 삭제 (카드 안에 버튼이 둘이라 div 로 감싼다) */
+function customPresetHTML(cp, st) {
+  const on = customPresetMatches(cp, st);
+  const voc = cp.vocals.some(v => /instrumental/i.test(v)) ? '연주곡' : '보컬 ' + cp.vocals.length;
+  const sum = '악기 ' + cp.instruments.length + ' · ' + voc + ' · ' + cp.bpm + ' BPM';
+  return '<div class="preset preset-mine' + (on ? ' on' : '') + '">' +
+    '<button type="button" class="preset-main" data-apply-custom="' + esc(cp.id) + '" aria-pressed="' + on + '">' +
+      '<b>⭐ ' + esc(cp.name) + '</b><span>' + esc(sum) + '</span>' +
+    '</button>' +
+    '<button type="button" class="preset-del" data-del-custom="' + esc(cp.id) + '" aria-label="‘' + esc(cp.name) + '’ 내 프리셋 삭제">×</button>' +
+  '</div>';
+}
+function renderPresetCats() {
+  const box = $('#preset-cats');
+  if (!box) return;
+  const cat = ui.presetCat || 'all';
+  const countOf = v => v === 'all' ? PRESET_ORDER.length + CUSTOM.length
+    : v === 'mine' ? CUSTOM.length
+    : PRESET_ORDER.filter(k => PRESET_CAT[k] === v).length;
+  box.innerHTML = PRESET_FILTERS.map(f =>
+    '<button type="button" class="pcat' + (cat === f.v ? ' on' : '') + '" data-pcat="' + f.v + '" aria-pressed="' + (cat === f.v) + '">' +
+      f.label + '<span class="n">' + countOf(f.v) + '</span></button>'
+  ).join('');
+}
+function renderPresetGrid() {
+  const s = cur();
+  if (!s) return;
+  const st = s.style;
+  const cat = ui.presetCat || 'all';
+  const out = [];
+  if (cat === 'all' || cat === 'mine') CUSTOM.forEach(cp => out.push(customPresetHTML(cp, st)));
+  const customOn = CUSTOM.some(cp => customPresetMatches(cp, st));
+  if (cat !== 'mine') {
+    PRESET_ORDER.forEach(k => {
+      if (cat !== 'all' && PRESET_CAT[k] !== cat) return;
+      const p = PRESETS[k];
+      const on = st.preset === k && !customOn;   /* 내 프리셋이 똑같이 맞으면 그 카드만 강조 */
+      out.push('<button class="preset' + (on ? ' on' : '') + '" data-preset="' + k + '"><b>' + esc(p.label) + '</b><span>' + esc(p.en) + '</span></button>');
+    });
+  }
+  const grid = $('#preset-grid');
+  if (grid) grid.innerHTML = out.join('');
+  const empty = $('#preset-empty');
+  if (empty) empty.hidden = out.length > 0;
+  const cnt = $('#preset-count');
+  if (cnt) cnt.textContent = PRESET_ORDER.length + '종' + (CUSTOM.length ? ' · 내 ' + CUSTOM.length : '');
+}
+function setPresetCat(v) {
+  ui.presetCat = v;
+  renderPresetCats();
+  renderPresetGrid();
+  if (v === 'mine' && !CUSTOM.length) toast('아직 내 프리셋이 없어요 · 아래 ⭐ 버튼으로 저장해 보세요');
+}
 function renderStyleChips() {
   const s = cur();
   if (!s) return;
   const st = s.style;
-  $('#preset-grid').innerHTML = PRESET_ORDER.map(k => {
-    const p = PRESETS[k];
-    return '<button class="preset' + (st.preset === k ? ' on' : '') + '" data-preset="' + k + '"><b>' + esc(p.label) + '</b><span>' + esc(p.en) + '</span></button>';
-  }).join('');
+  renderPresetCats();
+  renderPresetGrid();
   $('#inst-chips').innerHTML = INST.map(x => chipHTML(x[0], x[1], st.instruments.indexOf(x[0]) >= 0, 'inst')).join('');
   $('#voc-chips').innerHTML = VOC.map(x => chipHTML(x[0], x[1], st.vocals.indexOf(x[0]) >= 0, 'voc')).join('');
   $('#mood-chips').innerHTML = MOOD.map(x => chipHTML(x[0], x[1], st.moods.indexOf(x[0]) >= 0, 'mood')).join('');
@@ -2582,10 +2873,102 @@ function applyPreset(key) {
   toast('‘' + p.label + '’ 프리셋을 적용했어요');
 }
 
+/* ⭐ 내 프리셋 적용 · 저장 · 삭제 (localStorage zts_custom_presets_v1) */
+function applyCustomPreset(id) {
+  const s = cur();
+  const cp = CUSTOM.find(c => c.id === id);
+  if (!s || !cp) return;
+  if (PRESETS[cp.preset]) s.style.preset = cp.preset;
+  s.style.instruments = cp.instruments.slice();
+  s.style.vocals = cp.vocals.slice();
+  s.style.moods = cp.moods.slice();
+  s.style.bpm = cp.bpm;
+  const themeName = (cp.theme && THEMES.some(t => t.name === cp.theme)) ? cp.theme : PRESET_THEME[s.style.preset];
+  if (themeName && s.theme !== themeName) {
+    s.theme = themeName;
+    const sel = $('#d-theme');
+    if (sel) sel.value = themeName;
+  }
+  s.updatedAt = Date.now();
+  const bpmEl = $('#bpm'), bpmVal = $('#bpm-val');
+  if (bpmEl) bpmEl.value = cp.bpm;
+  if (bpmVal) bpmVal.textContent = cp.bpm;
+  renderStyleChips();
+  renderBpmQuick();
+  renderStylePrompt();
+  save();
+  toast('‘' + cp.name + '’ 내 프리셋을 적용했어요');
+}
+function presetTagKo(list, table) {
+  return list.map(v => {
+    const hit = table.find(x => x[0] === v);
+    return hit ? hit[1] : v;
+  });
+}
+function renderPresetPreview() {
+  const s = cur(), box = $('#preset-preview');
+  if (!s || !box) return;
+  const st = s.style;
+  const row = (label, arr) => arr.length
+    ? '<div class="pp-row"><span>' + label + '</span><b>' + esc(arr.join(' · ')) + '</b></div>'
+    : '';
+  box.innerHTML = row('악기', presetTagKo(st.instruments, INST)) +
+    row('보컬', presetTagKo(st.vocals, VOC)) +
+    row('분위기', presetTagKo(st.moods, MOOD)) +
+    '<div class="pp-row"><span>BPM</span><b>' + st.bpm + '</b></div>';
+}
+function openSavePresetSheet() {
+  const s = cur();
+  if (!s) return;
+  const input = $('#preset-name');
+  const base = PRESETS[s.style.preset];
+  if (input) input.value = base ? base.label + ' 변형' : '내 스타일 ' + (CUSTOM.length + 1);
+  renderPresetPreview();
+  openSheet('#sheet-preset');
+  if (input) setTimeout(function () { try { input.focus(); input.select(); } catch (e) {} }, 260);
+}
+function commitCustomPreset() {
+  const s = cur();
+  if (!s) return;
+  if (CUSTOM.length >= CUSTOM_MAX) { toast('내 프리셋은 최대 ' + CUSTOM_MAX + '개까지 저장돼요'); return; }
+  const input = $('#preset-name');
+  let name = String((input && input.value) || '').trim().slice(0, 24);
+  if (!name) name = '내 스타일 ' + (CUSTOM.length + 1);
+  const cp = {
+    id: customId(), name: name,
+    preset: PRESETS[s.style.preset] ? s.style.preset : '',
+    theme: s.theme,
+    instruments: s.style.instruments.slice(),
+    vocals: s.style.vocals.slice(),
+    moods: s.style.moods.slice(),
+    bpm: s.style.bpm,
+    createdAt: Date.now()
+  };
+  CUSTOM.unshift(cp);
+  if (!saveCustomPresets()) { CUSTOM.shift(); return; }
+  closeSheets();
+  ui.presetCat = 'mine';
+  renderStyleChips();
+  toast('‘' + name + '’ 내 프리셋으로 저장했어요');
+}
+function deleteCustomPreset(id) {
+  const cp = CUSTOM.find(c => c.id === id);
+  if (!cp) return;
+  const idx = CUSTOM.indexOf(cp);
+  CUSTOM = CUSTOM.filter(c => c.id !== id);
+  saveCustomPresets();
+  renderPresetCats();
+  renderPresetGrid();
+  toastUndo('‘' + cp.name + '’ 내 프리셋을 지웠어요', '실행 취소', function () {
+    CUSTOM.splice(Math.min(idx, CUSTOM.length), 0, cp);
+    saveCustomPresets();
+    renderStyleChips();
+  });
+}
+
 function presetIsDefault(st, p) {
-  const same = (a, b) => a.length === b.length && a.every(v => b.indexOf(v) >= 0);
-  return !!p && st.bpm === p.bpm && same(st.instruments, p.instruments) &&
-    same(st.vocals, p.vocals) && same(st.moods, p.moods);
+  return !!p && st.bpm === p.bpm && sameTagSet(st.instruments, p.instruments) &&
+    sameTagSet(st.vocals, p.vocals) && sameTagSet(st.moods, p.moods);
 }
 function stylePrompt(s) {
   const st = s.style;
@@ -2655,7 +3038,7 @@ const SCENE_BEATS = {
 };
 const SCENE_BEAT_ORDER = ['영상', '도입', '1절', '후렴', '브리지', '엔딩'];
 function sceneFlavor(s) {
-  return /자장가|발라드|묵상|CCM|카페|R&B|재즈|OST|명상|수면/.test(String((s && s.theme) || '')) ? 'calm' : 'bright';
+  return /자장가|발라드|묵상|CCM|카페|R&B|재즈|OST|명상|수면|클래식|드림팝|국악/.test(String((s && s.theme) || '')) ? 'calm' : 'bright';
 }
 function sceneBeat(s, sc, i) {
   const table = SCENE_BEATS[sceneFlavor(s)] || SCENE_BEATS.bright;
@@ -3324,13 +3707,22 @@ function wire() {
   }
   const askBtn = $('#btn-ask');
   if (askBtn) askBtn.addEventListener('click', askNow);
+  /* ⭐ 내 프리셋 — 저장 버튼·이름 입력·이름 시트 저장 */
+  const savePresetBtn = $('#btn-save-preset');
+  if (savePresetBtn) savePresetBtn.addEventListener('click', openSavePresetSheet);
+  const presetSaveBtn = $('#btn-preset-save');
+  if (presetSaveBtn) presetSaveBtn.addEventListener('click', commitCustomPreset);
+  const presetNameInput = $('#preset-name');
+  if (presetNameInput) presetNameInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); commitCustomPreset(); }
+  });
 
   /* 상세 위임 */
   const detail = $('#view-detail');
   detail.addEventListener('click', function (e) {
     const s = cur();
     if (!s) return;
-    const el = e.target.closest('[data-step],[data-stage],[data-tag],[data-preset],[data-inst],[data-voc],[data-mood],[data-bpm],[data-ratio],[data-art],[data-char],[data-scene],[data-motion],[data-check],[data-copy],[data-goto],[data-finish],[data-auto],[data-auto-cancel],[data-flow],[data-flow-cancel],[data-scene-count],[data-pick],[data-acc],[data-details],[data-fill-scenes],[data-next-stage],[data-goto-board]');
+    const el = e.target.closest('[data-step],[data-stage],[data-tag],[data-preset],[data-inst],[data-voc],[data-mood],[data-bpm],[data-ratio],[data-art],[data-char],[data-scene],[data-motion],[data-check],[data-copy],[data-goto],[data-finish],[data-auto],[data-auto-cancel],[data-flow],[data-flow-cancel],[data-scene-count],[data-pick],[data-acc],[data-details],[data-fill-scenes],[data-next-stage],[data-goto-board],[data-pcat],[data-apply-custom],[data-del-custom]');
     if (!el) return;
     const d = el.dataset;
     if (d.fillScenes) { fillSceneBeats(); return; }
@@ -3367,6 +3759,9 @@ function wire() {
       return;
     }
     if (d.tag != null) { insertTag(d.tag); return; }
+    if (d.pcat) { setPresetCat(d.pcat); return; }
+    if (d.applyCustom) { applyCustomPreset(d.applyCustom); return; }
+    if (d.delCustom) { deleteCustomPreset(d.delCustom); return; }
     if (d.preset) { applyPreset(d.preset); return; }
     if (d.inst != null) {
       if (toggleIn(s.style.instruments, d.inst, 6, '악기')) { s.updatedAt = Date.now(); renderStyleChips(); renderStylePrompt(); save(); }
@@ -3610,6 +4005,7 @@ function wireSync() {
 }
 function init() {
   load();
+  loadCustomPresets();
   history.replaceState({ v: 'board' }, '');
   wire();
   renderBoard();
