@@ -222,6 +222,25 @@ Playwright 390×844 라이브(`https://leanonmept.github.io/zero-tune-studio/`) 
 스크립트: `work/zero-tune-studio-verify/live_copyright.py` · `work/zero-tune-studio-verify/copyright_test.py`.
 스크린샷: `downloads/suno-studio-verify/c2_art.png` · `c2_prompts.png` · `c2_prompts2.png` · `live_copyright_train.png` · `live_copyright_moon.png`.
 
+## 검증 (2026-12-03 ✍️ AI 가사만 짜기 · 캐시 v14)
+
+Playwright 390×844 라이브(`https://leanonmept.github.io/zero-tune-studio/?v=v14lyrics`, 캐시 `zero-tune-studio-v14`) —
+가사가 있는 곡(`치카치카 양치송`)을 열고 `요청/기획`에서 **`✍️ 가사 다시 짜줘`**가 `🤖 곡 만들어줘` 바로 아래에 있고,
+가사가 없는 새 곡에서는 **`✍️ 가사만 짜줘`**로 표시됨.
+요청 메모(`겨울 느낌으로, 후렴은 짧고 쉬운 말로`)를 적고 누르면 버튼이 **`가사 요청 취소`**, 배지가 **`✍️ 가사 쓰는 중`**으로 바뀌고
+PUT 본문에 `lyricsStatus: "queued"` · `lyricsQueuedAt` · `requestNote` · `stage: 0`이 그대로 실림(수노 `status`는 건드리지 않음).
+`가사 요청 취소` → PUT에 `lyricsStatus: ""`·`lyricsQueuedAt: 0`. 새로고침해도 대기 상태가 서버값으로 유지됨.
+`수노 생성` 단계 ① 가사 칸에도 같은 버튼·배지가 보이고, 서버가 새 가사를 채운 뒤 새로고침하면
+**가사 칸이 새 가사(6줄)로 바뀌고 `✍️ 가사를 새로 썼어요 · 방금 전`** 안내가 뜸.
+모든 화면 가로 넘침 0건(390/390)·콘솔 오류 0건·pageerror 0건.
+**API(GET/PUT·preflight)는 전부 Playwright route 스텁 — 검증 전/후 Cloudflare KV `songs` 6곡·`meta` 깊은 비교 동일**(실제 KV 읽기·쓰기 0건).
+Worker 쪽은 가짜 KV 단위 검증 **44/44 통과**(대기열 합산·결과 저장·잘못된 요청 400·오래된 동기화 보호·재요청·취소·직접 수정) +
+기존 `PUT /songs` 결과 보호 회귀 **27/27 통과**, 배포본과 로컬 `worker.mjs` 바이트 동일.
+배포된 서버에 대한 읽기·거절 응답도 확인: `GET /queue` → `pendingLyricsCount: 0`·`pendingLyrics: []`, 키 없음 401,
+`lyricsStatus: "queued"` 400(`lyricsStatus_must_be_generated_or_error`), `generated`인데 `lyrics` 없음 400(`lyrics_required_when_generated`), 없는 곡 404(`song_not_found`).
+스크립트: `work/suno-studio-sync/test_lyrics_regen_local.py` · `work/zero-tune-studio-verify/lyrics_regen_verify.py` (`local` / `live`).
+스크린샷: `downloads/suno-studio-verify/lyrics_regen_button.png` · `lyrics_regen_button_full.png` · `lyrics_regen_stage1.png` · `lyrics_regen_done.png`.
+
 ## 검증 (2026-12-03 장르 프리셋 34종 · 카테고리 필터 · ⭐ 내 프리셋 · 캐시 v13)
 
 Playwright 390×844 라이브(`https://leanonmept.github.io/zero-tune-studio/?v=v13presets`, 캐시 `zero-tune-studio-v13`) —
